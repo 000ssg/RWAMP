@@ -39,3 +39,13 @@
   no pin needed (a pre-start interrupt still makes `take()` throw; same
   branch either way). Full audit record: root
   doc/plans/coverage/WIP_COVERAGE.md pin register.
+
+---
+
+## Commit: unify_0_2_0 Phase 4 — test run policy record (2026-12-31)
+
+### Changes
+- Run policy: all 30 tests in this module run unconditionally in the normal
+  run of BOTH reactors (no gated suites in this project — the full suite is
+  280 / 0 / 0 in Maven and Gradle each). LINE floor 80 % — root
+  doc/plans/coverage/WIP_COVERAGE.md. README Tests badge = 30 (fresh run).

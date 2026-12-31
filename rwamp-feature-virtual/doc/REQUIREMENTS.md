@@ -24,3 +24,13 @@
 - pom.xml: `ssg:rwamp-feature-session` dependency removed — zero source references
   (main + test) and the Gradle module never had it; Maven/Gradle dep graphs now match
 - stale `Last Updated` footer removed (dates live in commit headers)
+
+---
+
+## Commit: unify_0_2_0 Phase 4 — test run policy record (2026-12-31)
+
+### Changes
+- Run policy: all 6 tests in this module run unconditionally in the normal
+  run of BOTH reactors (no gated suites in this project — the full suite is
+  280 / 0 / 0 in Maven and Gradle each). LINE floor 80 % — root
+  doc/plans/coverage/WIP_COVERAGE.md. README Tests badge = 6 (fresh run).

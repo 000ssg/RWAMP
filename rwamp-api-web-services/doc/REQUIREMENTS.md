@@ -56,3 +56,13 @@ The JAX-RS API dependency must be declared as `provided` (Gradle) and `optional`
 ---
 
 **Last Updated**: 2026-08-15
+
+---
+
+## Commit: unify_0_2_0 Phase 4 — test run policy record (2026-12-31)
+
+### Changes
+- Run policy: all 56 tests in this module run unconditionally in the normal
+  run of BOTH reactors (no gated suites in this project — the full suite is
+  280 / 0 / 0 in Maven and Gradle each). LINE floor 80 % — root
+  doc/plans/coverage/WIP_COVERAGE.md. README Tests badge = 56 (fresh run).

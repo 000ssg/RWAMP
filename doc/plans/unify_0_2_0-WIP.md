@@ -76,12 +76,12 @@ Baseline table (measured 2026-12-31, JDK 25, JaCoCo 0.8.14 — full ledger: doc/
 
 All 11 modules ≥ 80 % — no ratcheted baselines needed.
 
-### Phase 4 — Testing
-- [ ] fresh full suite: Maven + Gradle
-- [ ] latch-based audit
-- [ ] badges = fresh counts
-- [ ] per-module test-coverage policy in doc/REQUIREMENTS.md
-- [ ] commit + REQUIREMENTS entry
+### Phase 4 — Testing (closed 2026-12-31)
+- [x] fresh full suite: Maven `mvn clean test` + Gradle `./gradlew clean test --rerun-tasks` — **280 run / 0 skipped / 0 failures in each, identical per-module counts** (no gated suites in this project — all tests in-process, run unconditionally in both reactors)
+- [x] latch/timing audit — complete: exactly 2 `Thread.sleep` sites repo-wide (both rerouting, Phase 3): 1 pinned, 1 audited pin-free; no latch/Awaitility waits; full record in the ledger pin register
+- [x] badges = fresh counts — seed counts matched the run exactly (no module badge changes); root README Tests badge 270 (stale) → 280
+- [x] per-module test run policy in each module's doc/REQUIREMENTS.md (11 entries)
+- [x] commit + REQUIREMENTS entry (root + 11 modules)
 
 ### Phase 5 — Interop
 - [ ] `interop-tests/` module (opt-in, not in normal build; pom + Gradle mirror)

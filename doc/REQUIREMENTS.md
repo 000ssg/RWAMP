@@ -236,3 +236,32 @@ doc/ARCHITECTURE.md.
 
 ### REFERENCES
 - rwamp-feature-rerouting/doc/REQUIREMENTS.md — timeout-branch pin
+
+---
+
+## Commit: unify_0_2_0 Phase 4 — testing (fresh run, badges, audit) (2026-12-31)
+
+### Changes
+- Fresh full suite in BOTH reactors: `mvn clean test` +
+  `./gradlew clean test --rerun-tasks` — **280 run / 0 skipped / 0 failures in
+  each, identical per-module counts** (dual-reactor run-set consistency
+  verified). No gated suites in this project — all RWAMP tests are in-process
+  and run unconditionally in the normal run of both reactors, so there is no
+  tag-gate asymmetry to resolve (unlike MDB).
+- Latch/timing audit: complete. The repo-wide sweep (Phase 3) found exactly
+  two `Thread.sleep` sites (both rwamp-feature-rerouting) — one pinned
+  (timeout-branch flip, see that module's entry + the ledger pin register),
+  one audited pin-free. No latch/Awaitility waits; all other test-transport
+  interactions are synchronous queue offers/polls. No further flips possible
+  under CI load.
+- Badges = fresh counts: the Phase 1 seed counts (from test sources) matched
+  the run exactly — no module badge changes; root README Tests badge
+  270 (stale) → 280.
+- Per-module test run policy recorded in each module's doc/REQUIREMENTS.md
+  (11 entries, REFERENCES below).
+
+### REFERENCES
+- rwamp-feature-session / statistics / testament / virtual / reflection /
+  rerouting / registration, rwamp-rest, rwamp-api-providers /
+  api-publishers / api-web-services — doc/REQUIREMENTS.md: test run policy
+  record (unconditional normal run, 80 % LINE floor)
