@@ -42,12 +42,12 @@ Status legend: ⬜ open · 🟦 in progress · ✅ done · ⛔ blocked
 - [x] date footers stripped from 10 ARCHITECTURE + 9 COMPLIANCE current-state docs
 - [x] commit + REQUIREMENTS entry
 
-### Phase 2 — Version & build
-- [ ] pom version → 0.2.0-SNAPSHOT
-- [ ] `rwampVersion=0.2.0-SNAPSHOT` in gradle.properties; root build uses it
-- [ ] reactor consistency (12 modules, both reactors)
-- [ ] lego-flow-wamp resolution verified (GitHub Packages or local Maven)
-- [ ] commit + REQUIREMENTS entry
+### Phase 2 — Version & build (closed 2026-12-31)
+- [x] pom version → 0.2.0-SNAPSHOT (root + 12 parent refs; all badges/tables)
+- [x] `rwampVersion=0.2.0-SNAPSHOT` in gradle.properties; root build reads it
+- [x] reactor consistency (12 modules, both reactors) — `./gradlew projects` ↔ pom `<modules>`; inter-module deps made version-less in 4 child poms (root depMgmt = single source); unused virtual→session dep removed (dep graphs matched); per-module build.gradle.kts created for the 8 modules missing one; demos no-op afterEvaluate removed
+- [x] lego-flow-wamp 0.2.0-SNAPSHOT resolution verified — mavenLocal; the 2026-12-21 build's `WampMessage.Hello(realm, details, roles)` broke one call site (StatisticsTransportTest) — fixed
+- [x] commit + REQUIREMENTS entry (root + statistics + virtual + demos)
 
 ### Phase 3 — Coverage policy
 - [ ] `coverageFloors` + `jacocoCoverageGate` (80 % default, ratcheted baselines, demos out of scope)

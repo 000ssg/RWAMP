@@ -24,7 +24,7 @@ RWAMP depends on lego-flow's WAMP module via **GitHub Packages** or **local Mave
 ssg:lego-flow-wamp:0.2.0-SNAPSHOT
 ```
 
-RWAMP version is **0.1.0-SNAPSHOT** (lego-flow stays at 0.2.0-SNAPSHOT).
+RWAMP version is **0.2.0-SNAPSHOT** (lego-flow stays at 0.2.0-SNAPSHOT).
 
 For local development, install lego-flow to Maven local:
 ```bash
@@ -353,5 +353,5 @@ Both reactors must list the same module set and run the same test set.
 | Project | Version |
 |---------|---------|
 | lego-flow | 0.2.0-SNAPSHOT (upstream, not changed by RWAMP) |
-| RWAMP | 0.1.0-SNAPSHOT |
+| RWAMP | 0.2.0-SNAPSHOT |
 

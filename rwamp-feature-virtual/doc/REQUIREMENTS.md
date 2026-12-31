@@ -18,4 +18,9 @@
 
 ---
 
-**Last Updated**: 2026-08-14
+## Commit: unify_0_2_0 Phase 2 — unused session dep removed (2026-12-31)
+
+### Changes
+- pom.xml: `ssg:rwamp-feature-session` dependency removed — zero source references
+  (main + test) and the Gradle module never had it; Maven/Gradle dep graphs now match
+- stale `Last Updated` footer removed (dates live in commit headers)

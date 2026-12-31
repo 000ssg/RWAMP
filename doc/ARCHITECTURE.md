@@ -157,7 +157,7 @@ All packages under `ssg.rwamp`:
 | Project | Version |
 |---------|---------|
 | lego-flow | 0.2.0-SNAPSHOT |
-| RWAMP | 0.1.0-SNAPSHOT |
+| RWAMP | 0.2.0-SNAPSHOT |
 
 ## Related Documentation
 

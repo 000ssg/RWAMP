@@ -40,3 +40,12 @@
 | Tests added | 0 (demos are not tests) |
 | Demos implemented | 14 |
 | Documentation files | 4 (README, ARCHITECTURE, REQUIREMENTS, CODE_OVERVIEW) |
+
+---
+
+## Commit: unify_0_2_0 Phase 2 — build file cleanup (2026-12-31)
+
+### Changes
+- build.gradle.kts: dead no-op `afterEvaluate` block removed (it claimed to exclude the
+  module from publishing but did nothing — the real mechanism is the root
+  `nonLibraryModules` set); parent pom ref → 0.2.0-SNAPSHOT

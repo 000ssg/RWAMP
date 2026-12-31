@@ -20,13 +20,6 @@ tasks.withType<JavaCompile> {
     options.release.set(javaRelease.toInt())
 }
 
-// Demos are not published to Maven
-afterEvaluate {
-    plugins.withId("maven-publish") {
-        // Remove the maven-publish plugin to exclude demos from publishing
-    }
-}
-
 dependencies {
     // RWAMP feature modules (transitively brings in lego-flow-wamp)
     api(project(":rwamp-feature-session"))

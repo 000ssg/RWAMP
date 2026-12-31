@@ -180,3 +180,31 @@ doc/ARCHITECTURE.md.
 ### REFERENCES
 - rwamp-api-providers/doc/REQUIREMENTS.md — doc/ tier seeded
 - rwamp-api-publishers/doc/REQUIREMENTS.md — doc/ tier seeded
+
+---
+
+## Commit: unify_0_2_0 Phase 2 — version & build (2026-12-31)
+
+### Changes
+- Version 0.1.0-SNAPSHOT → 0.2.0-SNAPSHOT across the reactor (root pom + 12 child poms'
+  parent refs + all version badges/tables in README/AGENTS/ARCHITECTURE); aligns with the
+  sibling projects on the 0.2.0 line
+- `rwampVersion=0.2.0-SNAPSHOT` property in gradle.properties; root build.gradle.kts
+  `version` now reads it (`-PrwampVersion=` override)
+- inter-module deps in child poms made version-less (rest×3, virtual×1,
+  api-publishers×4, api-web-services×1 carried explicit versions — 4 of them the stale
+  0.1.0-SNAPSHOT); root dependencyManagement is now the single source of versions
+- unused `ssg:rwamp-feature-session` dep removed from the rwamp-feature-virtual pom
+  (zero source references; the Gradle module never had it — reactor dep graphs now match)
+- per-module `build.gradle.kts` created for the 8 modules missing one (7 feature modules
+  + api-providers — none has inter-module deps); demos: dead no-op `afterEvaluate`
+  block removed (publish exclusion lives in the root `nonLibraryModules` set)
+- lego-flow-wamp 0.2.0-SNAPSHOT (2026-12-21 build): `WampMessage.Hello` gained a
+  `roles` map — the one stale call site (StatisticsTransportTest) fixed
+- verified BOTH reactors: `mvn clean test-compile` rc=0; `./gradlew clean compileTestJava`
+  rc=0; `./gradlew projects` lists the same 12 modules as the Maven `<modules>`
+
+### REFERENCES
+- rwamp-feature-statistics/doc/REQUIREMENTS.md — Hello 3-arg fix
+- rwamp-feature-virtual/doc/REQUIREMENTS.md — unused dep removed
+- rwamp-demos/doc/REQUIREMENTS.md — build file cleanup

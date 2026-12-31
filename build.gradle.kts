@@ -4,7 +4,7 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 
 group = "ssg"
-version = "0.1.0-SNAPSHOT"
+version = findProperty("rwampVersion")?.toString() ?: "0.2.0-SNAPSHOT"
 
 val javaRelease = "25"
 val junitVersion = "5.11.4"

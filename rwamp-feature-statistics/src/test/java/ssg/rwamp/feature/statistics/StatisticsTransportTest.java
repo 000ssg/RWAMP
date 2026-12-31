@@ -57,7 +57,7 @@ class StatisticsTransportTest {
         var pair = InMemoryTransport.createPair();
         var transport = new StatisticsTransport(pair[0], group);
 
-        transport.send(new WampMessage.Hello("realm1", Map.of()));
+        transport.send(new WampMessage.Hello("realm1", Map.of(), Map.of()));
 
         var received = pair[1].tryReceive();
         assertThat(received).isInstanceOf(WampMessage.Hello.class);
