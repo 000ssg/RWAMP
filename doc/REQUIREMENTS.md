@@ -357,3 +357,45 @@ doc/ARCHITECTURE.md.
 - All three workflows parse as valid YAML; jobs/matrix verified
   (ci: build, build-macos, build-windows, coverage-gate,
   interoperability-tests with the two-group matrix).
+
+## Commit: unify_0_2_0 Phase 7 — final verification + close-out (2026-12-31)
+
+### Changes
+- FINAL VERIFICATION — all fresh runs 2026-12-31, all green:
+  - **both builds**: `./gradlew clean test --rerun-tasks` = 280 / 0 / 0
+    (interop module produced no results — exclusion holds);
+    `mvn clean test` = 280 with per-module counts identical to Gradle
+    (dual-reactor parity) and the interop module "Tests are skipped".
+  - **coverage gate**:
+    `./gradlew clean test --rerun-tasks -PenableCoverage=true
+    jacocoCoverageGate jacocoAggregateReport` = PASS — 11/11 in-scope
+    modules ≥ 80 % LINE (81.08–96.35), aggregate 91.58 %, identical to
+    the Phase 3 baseline (no variance, no ratchet).
+  - **interop**: `./gradlew :rwamp-interop-tests:test
+    -PskipInteropTests=false --rerun-tasks` against the live
+    two-instance crossbar cell = 14/14 (in-process 8, crossbar 6).
+    Run note: the first invocation came back FROM-CACHE (it restored the
+    Phase 5 run's results) — re-run with `--rerun-tasks`, 27/27 tasks
+    executed, fresh XML (the same cache-restored-task trap the coverage
+    gate's `--rerun-tasks` exists for).
+  - **docs per DOCUMENTATION_PRINCIPLES §6**: structural — all 13 modules
+    carry the full standard structure; every type named in the interop
+    docs exists in its sources. Numerical — every root README module test
+    count matches the fresh XML; root Tests badge 280 = fresh total (the
+    `14 (opt-in)` interop row is backed by the fresh 14/0/0 run).
+    Semantic — no run narrative or dates in current-state docs (REQUIREMENTS
+    history aside).
+- Verification finding recorded: macOS lacks coreutils `timeout`, so the
+  `timeout 5 bash -c "…/dev/tcp/…"` host-leg probe read "NOT accepting"
+  while the legs were open (raw probe: both accepting) — the CI interop
+  gate already degrades to the bare probe when `timeout` is absent
+  (lego-flow D-57: verify the probe before trusting the verdict).
+- `doc/plans/unify_0_2_0-WIP.md` FROZEN (2026-12-31) with the verification
+  record; `PROGRESS.md` Phases 0-7 closed + close-out summary.
+- The unify_0_2_0 effort is COMPLETE on branch `unify_0_2_0` (7 commits:
+  Phases 1-7); NOT pushed — merge to `master` is owner-authorized.
+
+### REFERENCES
+- rwamp-interop-tests/doc/REQUIREMENTS.md — module entry (Phase 5)
+- doc/RELEASE_PROCEDURE.md — release/hotfix procedure (updated Phase 6)
+- doc/plans/coverage/WIP_COVERAGE.md — coverage ledger (baseline unchanged)

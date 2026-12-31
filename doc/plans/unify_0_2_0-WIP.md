@@ -1,5 +1,8 @@
 # unify_0_2_0 — Working State
 
+> **FROZEN 2026-12-31** — all phases closed. This document is now
+> history; further change belongs in `doc/REQUIREMENTS.md` and git.
+
 **Single source of truth** for the effort planned in [unify_0_2_0-PLAN.md](unify_0_2_0-PLAN.md).
 Decisions and measurements land here first; module docs and
 `doc/REQUIREMENTS.md` are updated in the same commit as each phase.
@@ -109,7 +112,16 @@ Findings (pinned in doc/COMPATIBILITY.md + the module's doc/REQUIREMENTS.md):
 - [x] `release.yml` + `publish-hotfix.yml` added (both install lego-flow-wamp first; hotfix default branch `release-v0.2.0-fix`)
 - [x] commit + REQUIREMENTS entry (root GLOBAL — CI pipeline; RELEASE_PROCEDURE.md hotfix trigger wording + 11-published count fixed; root AGENTS.md CI Behavior section)
 
-### Phase 7 — Final verification
-- [ ] checklist (both builds green, gate passes, interop green, docs verified per DOCUMENTATION_PRINCIPLES §6)
-- [ ] PROGRESS.md closed-out summary
-- [ ] WIP.md frozen
+### Phase 7 — Final verification (closed 2026-12-31)
+- [x] checklist — all green, fresh runs 2026-12-31:
+  - **both builds**: `./gradlew clean test --rerun-tasks` = 280 run / 0 skipped / 0 failures, interop module produced no results (exclusion holds); `mvn clean test` = 280, per-module counts identical to Gradle (dual-reactor parity re-verified), interop "Tests are skipped"
+  - **coverage gate**: `./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport` = PASS — all 11 in-scope modules ≥ 80 % (range 81.08–96.35), aggregate 91.58 % — identical to the Phase 3 baseline (no variance, no ratchet needed)
+  - **interop**: `./gradlew :rwamp-interop-tests:test -PskipInteropTests=false --rerun-tasks` against the live two-instance crossbar cell = 14/14 (in-process 8 + crossbar 6); the first invocation was FROM-CACHE (restored the Phase 5 run) — re-run with `--rerun-tasks`, 27/27 tasks executed, fresh XML (the same cache-restored-task trap the coverage gate's `--rerun-tasks` exists for)
+  - **docs per DOCUMENTATION_PRINCIPLES §6**: structural — all 13 modules carry the full standard structure (README/AGENTS/CLAUDE-symlink/pom/build.gradle.kts/doc/ARCHITECTURE+REQUIREMENTS), every type named in the interop docs exists in its sources; numerical — every root README module test count matches the fresh XML, root Tests badge 280 = fresh total (the `14 (opt-in)` interop row is backed by the fresh 14/0/0 interop run); semantic — no run narrative or dates in current-state docs (REQUIREMENTS history aside); one probe false positive recorded: macOS lacks coreutils `timeout`, so the `timeout 5 bash -c …/dev/tcp` host-leg probe read "NOT accepting" while the legs were open (raw probe: both accepting) — the CI gate already degrades to the bare probe when `timeout` is absent (D-57)
+- [x] PROGRESS.md closed-out summary
+- [x] WIP.md frozen — **FROZEN 2026-12-31**; history lives in `doc/REQUIREMENTS.md` and git
+
+Verification notes:
+- Local host-leg probe: see the docs check above (D-57 probe verification)
+- The interop module's fresh run required a live Docker cell (compose up →
+  healthy + host legs → run → down); the cell was torn down after the run

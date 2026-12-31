@@ -12,7 +12,7 @@ in `doc/REQUIREMENTS.md`.
 - [x] Phase 4: testing (badges = fresh counts, run-set consistency, timing pins)
 - [x] Phase 5: interop (opt-in `rwamp-interop-tests` module, doc/ci-groups.md, doc/COMPATIBILITY.md)
 - [x] Phase 6: CI (ci.yml re-shape + new release.yml + publish-hotfix.yml)
-- [ ] Phase 7: final verification + docs sync
+- [x] Phase 7: final verification + docs sync
 
 ## Key facts (verified)
 
@@ -29,3 +29,17 @@ in `doc/REQUIREMENTS.md`.
   `run-interop`; real coverage gate; interop job with the two-group matrix)
   + `release.yml` (tag `v*`) + `publish-hotfix.yml` (workflow_dispatch,
   default branch `release-v0.2.0-fix`).
+
+## Close-out (unify_0_2_0 complete)
+
+- 13 modules, full lego-flow standard structure; dual Maven+Gradle
+  reactors, identical 280-test run set (interop module opt-in, 14 tests,
+  excluded from the normal run in both reactors).
+- Coverage: all 11 in-scope modules ≥ 80 % LINE (aggregate 91.58 %), real
+  opt-in gate; ledger `doc/plans/coverage/WIP_COVERAGE.md`.
+- Interop (D-6 multi-instance directive): in-process multi-realm cell +
+  two separate crossbar processes — 14/14 green; groups + reference
+  matrix: `doc/ci-groups.md` / `doc/COMPATIBILITY.md`.
+- Working branch `unify_0_2_0` — NOT pushed; merge to `master` is
+  owner-authorized. `doc/plans/unify_0_2_0-WIP.md` is FROZEN (2026-12-31);
+  history lives in `doc/REQUIREMENTS.md` and git.
