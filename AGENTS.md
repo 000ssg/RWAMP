@@ -37,8 +37,12 @@ cd /path/to/lego-flow && mvn install -DskipTests
 ```bash
 ./gradlew compileJava
 ./gradlew test
-./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
+./gradlew test -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
 ```
+
+(Test tasks are never restored from the build cache — `outputs.cacheIf { false }` —
+so the coverage run above always runs the suite live with the agent; no
+`clean`/`--rerun-tasks` needed.)
 
 **Maven (secondary):**
 ```bash
@@ -262,7 +266,9 @@ When adding a new feature module (e.g., `rwamp-feature-<name>`):
 7. Create `README.md` with badges (Java/Version/Tests/License), usage, API table, cross-refs
 8. Create `AGENTS.md` (purpose, key types table, invariants) + `CLAUDE.md` symlink + `doc/ARCHITECTURE.md` + `doc/REQUIREMENTS.md` (seeded); `doc/COMPLIANCE.md` where the WAMP spec applies
 9. Implement feature classes and tests
-10. Verify: `mvn clean test` AND `./gradlew clean test --rerun-tasks` (both reactors)
+10. Verify: `mvn clean test` AND `./gradlew clean test` (both reactors — `clean`
+    gives the fresh state; Test tasks never restore from the build cache, so the
+    suite runs live without `--rerun-tasks`)
 
 ---
 
@@ -341,7 +347,10 @@ separate versioning from junit-jupiter.
 **Before any commit with code changes, run BOTH build systems:**
 
 1. **Maven:** `mvn clean test`
-2. **Gradle:** `./gradlew clean test --rerun-tasks`
+2. **Gradle:** `./gradlew clean test`
+
+(`clean` gives the fresh state; Test tasks never restore from the build cache,
+so the suite runs live without `--rerun-tasks`.)
 
 **NEVER report "verified" without explicitly running BOTH clean test commands.**
 Both reactors must list the same module set and run the same test set.
@@ -359,6 +368,17 @@ Both reactors must list the same module set and run the same test set.
 
 ## CI Behavior
 
+- **Build once, test per platform**: the `build` job (ubuntu) is the ONLY
+  Maven Central client for the run — ONE dependency download + ONE full
+  compile per pipeline run, priming the shared OS-agnostic warm cache
+  (`modules-2`, `build-cache-1`, wrapper). It also resolves the two
+  configurations `classes`/`testClasses` do not touch: the JaCoCo agent
+  jar (`primeJacocoAgent`) and every module's test runtime classpath
+  (`resolveTestRuntime`). The per-platform test jobs are TEST ONLY —
+  compile outputs restore FROM-CACHE from the build job, and Test tasks
+  never enter the build cache (`outputs.cacheIf { false }` in
+  `build.gradle.kts`), so every job runs the suite live (no
+  `clean`/`--rerun-tasks`)
 - **ubuntu is the always-on platform**; the `run-macos` label on a PR
   enables the macOS test run (disabled by default)
 - The `run-windows` label on a PR enables the Windows test run (disabled by
@@ -367,7 +387,12 @@ Both reactors must list the same module set and run the same test set.
   floor, root `build.gradle.kts` `jacocoCoverageGate`; ledger:
   [doc/plans/coverage/WIP_COVERAGE.md](doc/plans/coverage/WIP_COVERAGE.md))
   and is **disabled by default on PRs** — it runs automatically on push to
-  `master`/`productize`, or on PR with the `run-coverage` label
+  `master`/`productize`, or on PR with the `run-coverage` label. It runs
+  the suite with the JaCoCo agent attached (`-PenableCoverage=true`) and
+  hard-fails when exec data is missing
+- Checkout line endings are pinned LF by `.gitattributes` — a CRLF checkout
+  changes the warm-cache key (hashFiles) AND every build-cache input hash,
+  defeating the whole warm cache on Windows
 - `rwamp-interop-tests` runs ONLY in the dedicated `interoperability-tests`
   job, enabled by the `run-interop` PR label — a normal CI build never
   compiles or runs it (groups, services, and the tag conventions:

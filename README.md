@@ -277,13 +277,17 @@ JaCoCo 0.8.14 agent attaches only with `-PenableCoverage=true` (normal builds pa
 instrumentation cost). Coverage gate:
 
 ```bash
-./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
+./gradlew test -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
 ```
 
+(Test tasks are never restored from the build cache — `outputs.cacheIf { false }` —
+so the suite always runs live with the agent; no `clean`/`--rerun-tasks` needed.)
+
 Coverage thresholds: per-module LINE floor 80% (ratcheted baselines in the root
-`build.gradle.kts` `coverageFloors`) + aggregate floor 80%. `rwamp-demos` is out of
-coverage scope. The measurement ledger (baseline table, floor history, pin register)
-lives in [doc/plans/coverage/WIP_COVERAGE.md](doc/plans/coverage/WIP_COVERAGE.md).
+`build.gradle.kts` `coverageFloors`) + aggregate floor 80%. `rwamp-demos` and
+`rwamp-interop-tests` are out of coverage scope. The measurement ledger (baseline
+table, floor history, pin register) lives in
+[doc/plans/coverage/WIP_COVERAGE.md](doc/plans/coverage/WIP_COVERAGE.md).
 
 ---
 

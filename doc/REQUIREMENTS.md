@@ -399,3 +399,86 @@ doc/ARCHITECTURE.md.
 - rwamp-interop-tests/doc/REQUIREMENTS.md — module entry (Phase 5)
 - doc/RELEASE_PROCEDURE.md — release/hotfix procedure (updated Phase 6)
 - doc/plans/coverage/WIP_COVERAGE.md — coverage ledger (baseline unchanged)
+
+## Commit: CI: build-once pipeline (warm-cache priming, test-only jobs, LF pin) (2026-12-31)
+
+### Changes
+- GLOBAL: `.github/workflows/ci.yml` re-shaped to the lego-flow
+  build-once pattern (D-33/D-34), hardened per project (Test tasks are
+  never cached):
+  - NEW `build` job (ubuntu-24.04, always on) — the ONLY Maven Central
+    client for the run: ONE dependency download + ONE full compile,
+    priming the shared OS-agnostic warm cache (`modules-2`,
+    `build-cache-1`, `wrapper`; the key includes the root build files —
+    `**/` alone does not match root-level `build.gradle.kts`). It then
+    resolves the two configurations `classes`/`testClasses` do not touch:
+    `primeJacocoAgent` (the JaCoCo agent jar) and `resolveTestRuntime`
+    (every module's test-runtime classpath — testRuntimeOnly deps are not
+    pulled by any compile task; the interop module's runtime rides along
+    for the opt-in interop job), the resolve phase serialized
+    (`--max-workers=1`) — a parallel multi-module resolve burst is what
+    trips the rate limit. 429 retry with exponential backoff (5 attempts
+    at ~0/1.5/4.5/10.5/22.5 min inside the 40-min deadline; retry only on
+    the rate-limit signature, incl. the version-range resolution
+    transient that 429s without a 429 in the log; non-429 failures fail
+    immediately — a real compile error is never retried).
+  - `build`/`build-macos`/`build-windows` → `test`/`test-macos`/
+    `test-windows`: TEST ONLY, `needs: [build]` — compile outputs restore
+    FROM-CACHE, zero downloads. Test tasks are never stored in or
+    restored from the build cache (`outputs.cacheIf { false }` in
+    build.gradle.kts), so every job runs the suite live — `clean` and
+    `--rerun-tasks` dropped from every command.
+  - `coverage-gate`: `needs: [build]`; command is now
+    `./gradlew test -PenableCoverage=true jacocoCoverageGate
+    jacocoAggregateReport` (no `clean`/`--rerun-tasks` — the agent always
+    runs, the exec files are always written).
+  - `interoperability-tests`: `needs: [build]` + warm-cache restore — the
+    interop module's dependencies (the RWAMP modules) restore
+    FROM-CACHE; only the interop module's own test classes compile in
+    the job (build-once skips it — opt-in).
+  - Caching: the per-job `~/.gradle/caches` cache (OS-specific key) and
+    the setup-java `cache: gradle` are replaced by the ONE shared warm
+    cache step (OS-agnostic key `rwamp-gradle-warm-v1-…` with the
+    restore-keys prefix fallback); action bumps cache@v4→v5,
+    upload-artifact@v5→v6. The lego-flow local-Maven install stays in
+    every job that needs the artifact (0.2.0-SNAPSHOT is not resolvable
+    from GitHub Packages).
+- `build.gradle.kts`: `outputs.cacheIf { false }` on every Test task —
+  results are never stored in OR restored from the build cache, so every
+  job (per-platform, coverage gate, interop) runs the suite live.
+  lego-flow leaves Test tasks cacheable, so a warm-cache run restores
+  most test results FROM-CACHE instead of running them (its own
+  2026-12-04 CI note); this closes that gap by construction. Compile
+  outputs still restore FROM-CACHE; local UP-TO-DATE (no-clean) behavior
+  is unchanged. NEW priming tasks `primeJacocoAgent` + `resolveTestRuntime`
+  (per-module + root aggregate). Run-instruction comments updated (no
+  `clean`/`--rerun-tasks`).
+- NEW `.gitattributes`: `* text=auto eol=lf` (+ `*.bat eol=crlf`) — a
+  CRLF checkout (a Windows git with core.autocrlf=true) changes the
+  warm-cache key (hashFiles over the checkout bytes) AND every
+  build-cache input hash, so the shared warm cache never restores on
+  Windows and every task re-executes (lego-flow run 130410383915: 247/247
+  tasks re-ran on the windows agent).
+- Root AGENTS.md: CI Behavior (build-once / test-per-platform policy, LF
+  pin) + pre-approved Gradle commands (the coverage command without
+  `clean`/`--rerun-tasks`).
+
+### Verification
+- Every ci.yml command smoke-tested locally 2026-12-31:
+  `classes testClasses primeJacocoAgent -PskipInteropTests=true`
+  (1 agent artifact resolved; interop module SKIPPED as designed),
+  `resolveTestRuntime -PskipInteropTests=true --max-workers=1` (all 13
+  modules resolved; the interop module's 31 runtime artifacts ride
+  along), `test -PskipInteropTests=true --parallel` (fresh result XMLs),
+  `test -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport`
+  = PASS — 11/11 in-scope modules ≥ 80 % LINE (81.08–96.35), aggregate
+  91.58 % — identical to the Phase 3 baseline.
+- ci.yml parses as valid YAML; jobs: build, test, test-macos,
+  test-windows, coverage-gate, interoperability-tests (two-group
+  matrix).
+
+### REFERENCES
+- build.gradle.kts — priming tasks + Test cache policy (same commit)
+- .gitattributes — line-ending pin (same commit)
+- doc/plans/coverage/WIP_COVERAGE.md — gate contract updated (the
+  `--rerun-tasks` wording is superseded by `outputs.cacheIf { false }`)

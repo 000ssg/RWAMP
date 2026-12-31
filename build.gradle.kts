@@ -58,6 +58,17 @@ subprojects {
         maxParallelForks = 1
         dependsOn(tasks.named("jar"))
         jvmArgs("-XX:+UseG1GC")
+        // CI build-once design (lego-flow D-33/D-34, hardened): a Test
+        // task's results are never stored in OR restored from the build
+        // cache — every job (per-platform, coverage gate, interop) runs
+        // the suite live. lego-flow leaves Test tasks cacheable, so a
+        // warm-cache run restores most results FROM-CACHE instead of
+        // running them (its own 2026-12-04 CI note: "a normal
+        // cache-warm run restores most test results FROM-CACHE"); this
+        // closes that gap by construction. Compile outputs still
+        // restore FROM-CACHE from the build-once job. Local UP-TO-DATE
+        // (no-clean) behavior is unchanged.
+        outputs.cacheIf { false }
     }
 
     repositories {
@@ -117,7 +128,7 @@ if (enableCoverage) {
 
 // ── JaCoCo Aggregate Report ──────────────────────────────────────
 // Produces HTML + XML reports from all subprojects' .exec files.
-// Run: ./gradlew clean test -PenableCoverage=true jacocoAggregateReport --no-daemon
+// Run: ./gradlew test -PenableCoverage=true jacocoAggregateReport --no-daemon
 
 tasks.register("jacocoAggregateReport", JacocoAggregateReportTask::class) {
     val execDirPaths = subprojects
@@ -140,9 +151,10 @@ tasks.register("jacocoAggregateReport", JacocoAggregateReportTask::class) {
 // Per-module LINE floors (80 % default, ratcheted baselines in
 // coverageFloors) + aggregate floor. A REAL gate: missing exec data
 // hard-fails; out-of-scope modules (demos) are excluded.
-// Run: ./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate
-// (--rerun-tasks: a cache-restored test task does not re-run the agent, so
-// no exec file would be written and the gate would hard-fail)
+// Run: ./gradlew test -PenableCoverage=true jacocoCoverageGate
+// (Test tasks are never restored from the build cache — outputs.cacheIf
+// { false } above — so the agent always runs and the exec files are
+// always written; no clean/--rerun-tasks needed)
 
 val coverageFloors = mapOf<String, Double>(
     // ratcheted baselines below the 80 % default — baseline run (2026-12-31)
@@ -172,6 +184,48 @@ tasks.register("jacocoCoverageGate", JacocoCoverageGateTask::class) {
     inScope.forEach { sp ->
         dependsOn(sp.tasks.named("test"))
     }
+}
+
+// ── CI Warm-Cache Priming (lego-flow build-once pattern) ─────────────
+// The CI build-once job compiles every module and downloads every
+// artifact BEFORE the per-platform jobs run, so those jobs restore
+// everything FROM-CACHE and pay zero Maven Central download cost (the
+// 429-throttling surface). Two configurations are resolved here that
+// `classes`/`testClasses` do not touch (lego-flow D-34: the first
+// test-running job re-downloaded them and tripped the rate limit):
+//   • the JaCoCo agent jar (wired into the test JVMs via -javaagent
+//     at configuration time for coverage runs)
+//   • every module's testRuntimeClasspath (testRuntimeOnly deps —
+//     junit-platform-launcher, slf4j-simple — are not pulled by any
+//     compile task; the interop module's runtime rides along for the
+//     opt-in interop job)
+
+tasks.register("primeJacocoAgent") {
+    group = "build"
+    description = "Resolve (download) the JaCoCo agent jar — CI warm-cache priming"
+    val cfg = configurations.named("jacocoAgent")
+    inputs.files(cfg)
+    doLast {
+        logger.lifecycle("primeJacocoAgent: ${cfg.get().files.size} artifact(s)")
+    }
+}
+
+subprojects {
+    tasks.register("resolveTestRuntime") {
+        group = "build"
+        description = "Resolve (download) this module's test runtime classpath — CI warm-cache priming"
+        val cfg = configurations.named("testRuntimeClasspath")
+        inputs.files(cfg)
+        doLast {
+            logger.lifecycle("resolveTestRuntime: ${project.path} -> ${cfg.get().files.size} artifact(s)")
+        }
+    }
+}
+
+tasks.register("resolveTestRuntime") {
+    group = "build"
+    description = "Resolve every module's test runtime classpath — CI warm-cache priming"
+    dependsOn(subprojects.map { it.tasks.named("resolveTestRuntime") })
 }
 
 // ── Maven Publish ──

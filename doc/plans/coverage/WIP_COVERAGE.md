@@ -31,9 +31,11 @@ every module rides the 80 % default.
 
 - The JaCoCo agent attaches ONLY with `-PenableCoverage=true` — normal builds
   pay zero instrumentation cost.
-- The gate command always carries `--rerun-tasks`: a cache-restored test task
-  does not re-run the JaCoCo agent, so no exec file would be written and the gate
-  would (correctly) hard-fail.
+- Test tasks are never restored from the build cache (`outputs.cacheIf
+  { false }` in root build.gradle.kts) — the agent always runs and the
+  exec files are always written, so the gate command needs no
+  `clean`/`--rerun-tasks` (supersedes the `--rerun-tasks` contract of the
+  pre-build-once CI shape).
 - `jacocoCoverageGate` (buildSrc `JacocoCoverageGateTask`): per-module LINE
   floor (last LINE counter across all classes incl. inner classes — standard
   JaCoCo counter) + 80 % aggregate floor. Missing or empty exec data
@@ -41,9 +43,10 @@ every module rides the 80 % default.
   result). 0/0-line modules are skipped with a log line.
 - Out of scope: `rwamp-demos` (usage examples, no tests — the module is
   excluded from the agent, the gate, and publishing).
-- CI: the `coverage-gate` job runs `./gradlew clean test --rerun-tasks
-  -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport` (label policy finalized in the CI
-  re-shape phase).
+- CI: the `coverage-gate` job runs `./gradlew test -PenableCoverage=true
+  jacocoCoverageGate jacocoAggregateReport` on push to `master`/`productize`
+  or on PR with the `run-coverage` label (build-once shape: the job
+  `needs: [build]`, compiles restore FROM-CACHE, the suite runs live).
 
 ## Floor history
 
