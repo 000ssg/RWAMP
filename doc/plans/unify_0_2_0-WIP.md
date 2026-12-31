@@ -15,6 +15,7 @@ Status legend: ⬜ open · 🟦 in progress · ✅ done · ⛔ blocked
 | D-3 | 2026-12-30 | Coverage: retire hardcoded 50 % module floor (buildSrc `minCoverage=0.50`); adopt per-module `coverageFloors` (80 % default, ratcheted baselines) + aggregate 80 %, opt-in `-PenableCoverage=true`. | PLAN.md §1.4; lego-flow D-40 pattern |
 | D-4 | 2026-12-30 | Release pipeline: add `release.yml` (v* tag) + `publish-hotfix.yml` (workflow_dispatch) — both missing today. | .github/workflows/ has only ci.yml |
 | D-5 | 2026-12-30 | Spec pinning: WAMP v2 spec version recorded in root `doc/COMPLIANCE.md` (single home); module COMPLIANCE docs point to it. | lego-flow COMPLIANCE matrix pattern |
+| D-6 | 2026-12-31 | Interop scope widened (owner directive): multiple WAMP instances with different roles — in-process: multi-realm router + role-typed client instances (Caller/Callee/Publisher/Subscriber), incl. the RWAMP cross-realm `wamp.reroute.call` distributed path + realm isolation; Docker: TWO crossbar instances (separate processes, distinct realms) + per-instance role round trips + cross-instance isolation assertions | owner message 2026-12-31; WAMP v2 has no inter-router fabric — cross-instance forwarding is RWAMP's reroute feature (in-process), documented limitation in doc/COMPATIBILITY.md |
 
 ## Baseline (measured)
 
@@ -83,13 +84,25 @@ All 11 modules ≥ 80 % — no ratcheted baselines needed.
 - [x] per-module test run policy in each module's doc/REQUIREMENTS.md (11 entries)
 - [x] commit + REQUIREMENTS entry (root + 11 modules)
 
-### Phase 5 — Interop
-- [ ] `interop-tests/` module (opt-in, not in normal build; pom + Gradle mirror)
-- [ ] in-process cell: RWAMP router ↔ lego-flow WAMP (both directions)
-- [ ] crossbar cell: `docker-compose.wamp.yml` + baseline assertions
-- [ ] `doc/ci-groups.md` + `doc/COMPATIBILITY.md` (doc sync rule)
-- [ ] local run, results in WIP.md
-- [ ] commit + REQUIREMENTS entry
+### Phase 5 — Interop (closed 2026-12-31)
+- [x] `rwamp-interop-tests/` module (named for the RWAMP module convention; opt-in, not in normal build; pom + Gradle mirror rule)
+- [x] in-process cell: RWAMP extended router ↔ lego-flow WAMP role instances (both directions) — D-6 widened scope: multi-realm topology, role-typed client instances (Caller/Callee/Publisher/Subscriber), cross-realm `reroute` distributed call path, realm isolation, meta procs (`wamp.session.count`, `wamp.statistics.get`, `wamp.session.kill`)
+- [x] crossbar cell: `docker-compose.wamp.yml` + baseline assertions — D-6: TWO crossbar instances (separate processes, distinct realms), per-instance pub/sub + RPC round trips, cross-instance isolation (registration + event space, 5 s quiet window)
+- [x] `doc/ci-groups.md` + `doc/COMPATIBILITY.md` (doc sync rule)
+- [x] local run, results in WIP.md — in-process **8/0/0**; crossbar **6/0/0** (14/14 module total); default builds stay **280 tests, interop module SKIPPED** in both reactors; Maven opt-in (`-DskipInteropTests=false -Dinterop.group=interop-inprocess`) = 8/8 via surefire group filter
+- [x] commit + REQUIREMENTS entry (root — GLOBAL, new module + REFERENCES; module doc/REQUIREMENTS.md full entry)
+
+Findings (pinned in doc/COMPATIBILITY.md + the module's doc/REQUIREMENTS.md):
+- WAMP session IDs are PER-REALM — the shared `WampRouter` meta view is a
+  single session space; meta surface verified in the single-realm topology
+  (upstream design property, not an RWAMP deviation)
+- crossbar 21.1.1 (pinned by compose, verified live): reads `config.json`
+  only (version-2 node config; the bundled default `config.json` shadows
+  mounts unless the mount targets `/node/.crossbar/config.json`); the
+  top-level realms/transports YAML shape boots "No workers configured"
+- the pinned crossbar sends `wamp.error.no_such_procedure` (underscore
+  form; spec text is camelCase) — the isolation test asserts the
+  ERROR-not-RESULT contract against the live value
 
 ### Phase 6 — CI
 - [ ] ci.yml re-shape (label policy; real coverage-gate job; interop job on `run-interop`)

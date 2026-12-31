@@ -265,3 +265,44 @@ doc/ARCHITECTURE.md.
   rerouting / registration, rwamp-rest, rwamp-api-providers /
   api-publishers / api-web-services — doc/REQUIREMENTS.md: test run policy
   record (unconditional normal run, 80 % LINE floor)
+
+## Commit: unify_0_2_0 Phase 5 — interop-tests module (in-process + 2× crossbar) (2026-12-31)
+
+### Changes
+- New GLOBAL module `rwamp-interop-tests` (13th module) — opt-in WAMP v2
+  interop tests, NOT part of the normal build (Gradle `compileTestJava`/
+  `test` disabled unless `-PskipInteropTests=false`; Maven surefire
+  `skipTests` defaults to true; test-only: no Jar task, install/deploy
+  skipped, root `nonLibraryModules` + `coverageOutOfScope`).
+- Scope (owner directive D-6): multiple WAMP instances with different roles
+  to test distributed execution. Realized as two cells: in-process
+  (multi-realm extended router + role-typed lego-flow client instances
+  Caller/Callee/Publisher/Subscriber, incl. the cross-realm `reroute`
+  distributed call path and realm isolation) and Docker (TWO separate
+  crossbar processes with distinct realms — per-instance role round trips
+  and cross-instance isolation).
+- Local run 2026-12-31 (JDK 25, Gradle 9.6.1, Docker): in-process 8/0/0;
+  crossbar 6/0/0 (14/14 total in the module). Default builds stay 280
+  tests in both reactors with the interop module excluded; Maven opt-in
+  `mvn verify -pl rwamp-interop-tests -am -DskipInteropTests=false`
+  `=-Dinterop.group=interop-inprocess` = 8/8 via the surefire group filter.
+- Wiring: `settings.gradle.kts` + root pom `<module>`; the root AGENTS.md
+  module count moved 12 → 13 with the interop build policy added to Build
+  System Consistency; root README module row + test-total note.
+- New root docs: `doc/ci-groups.md` (groups, services, execution commands,
+  tag conventions) and `doc/COMPATIBILITY.md` (protocol × reference × roles
+  × topology × group × test-class matrix + documented limitations) — the
+  two are under a doc sync rule (any interop change updates both in the
+  same commit).
+- Reference-implementation findings: crossbar 21.1.1 (crossbario/
+  crossbar:latest, pinned by compose, verified live) reads `config.json`
+  only (version-2 node config; the bundled default shadows mounts unless
+  the mount targets `/node/.crossbar/config.json`), and sends
+  `wamp.error.no_such_procedure` (underscore form). Operating boundary
+  documented: WAMP session IDs are per-realm, so the router meta view is a
+  single session space — the meta surface is verified in the single-realm
+  topology.
+
+### REFERENCES
+- rwamp-interop-tests/doc/REQUIREMENTS.md — full module entry (cells, the
+  3-iteration crossbar topology record, helpers, docs)

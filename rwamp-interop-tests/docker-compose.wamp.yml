@@ -1,0 +1,49 @@
+# Reference routers for the `interop-wamp` group ONLY — TWO independent
+# crossbar instances, the distributed topology the cell verifies
+# (see CrossbarWampInteropTest + doc/COMPATIBILITY.md):
+#   crossbar-1 → realm1 (host 8081)
+#   crossbar-2 → realm2 (host 8082)
+# Host ports 8081/8082 — 8080 is nginx's on a shared CI host; each
+# container binds 0.0.0.0:8080 inside its own namespace.
+#
+# CONFIG: the image's `crossbar start --cbdir /node/.crossbar` loads
+# `.crossbar/config.json` (version-2 node config) — it does NOT read
+# crossbar.yml, and the stock image bundles a default config.json there
+# (realm "realm1"). Each instance therefore bind-mounts its own
+# per-realm config.json ONTO /node/.crossbar/config.json, shadowing the
+# bundled file. The realm/transport schema mirrors the image's bundled
+# config.json verbatim (only the realm name differs) — verified live
+# against the image (2026-12-31): a crossbar.yml mount is silently
+# ignored, and a fresh node with no config.json boots "No workers
+# configured".
+#
+# Usage:     docker compose -f rwamp-interop-tests/docker-compose.wamp.yml up -d
+# Verify:    docker compose -f rwamp-interop-tests/docker-compose.wamp.yml ps
+# Teardown:  docker compose -f rwamp-interop-tests/docker-compose.wamp.yml down
+
+services:
+  crossbar-1:
+    image: crossbario/crossbar:latest
+    container_name: wamp-router-1
+    volumes:
+      - ./config/crossbar-1.json:/node/.crossbar/config.json
+    ports:
+      - "8081:8080"    # WAMP WebSocket endpoint
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c '</dev/tcp/localhost/8080' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  crossbar-2:
+    image: crossbario/crossbar:latest
+    container_name: wamp-router-2
+    volumes:
+      - ./config/crossbar-2.json:/node/.crossbar/config.json
+    ports:
+      - "8082:8080"    # WAMP WebSocket endpoint
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c '</dev/tcp/localhost/8080' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 24

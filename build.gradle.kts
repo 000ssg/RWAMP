@@ -14,8 +14,8 @@ val slf4jVersion = "2.0.16"
 val legoFlowVersion = "0.2.0-SNAPSHOT"
 val jacocoAgentVersion = "0.8.14"
 
-// Modules excluded from JaCoCo coverage and Maven publishing (e.g., demos, examples)
-val nonLibraryModules = setOf("rwamp-demos")
+// Modules excluded from JaCoCo coverage and Maven publishing (demos, interop tests)
+val nonLibraryModules = setOf("rwamp-demos", "rwamp-interop-tests")
 
 repositories {
     mavenLocal()
@@ -150,7 +150,11 @@ val coverageFloors = mapOf<String, Double>(
     // doc/plans/coverage/WIP_COVERAGE.md
 )
 val coverageAggregateFloor = 0.80
-val coverageOutOfScope = setOf("rwamp-demos")
+// rwamp-interop-tests is out of scope: its test tasks are disabled unless
+// -PskipInteropTests=false — an always-on gate would see no exec data
+// (the missing-exec hard-fail exists for a reason) and hard-fail on every
+// coverage run
+val coverageOutOfScope = setOf("rwamp-demos", "rwamp-interop-tests")
 
 tasks.register("jacocoCoverageGate", JacocoCoverageGateTask::class) {
     val inScope = subprojects

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>ssg</groupId>
+        <artifactId>rwamp</artifactId>
+        <version>0.2.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>rwamp-interop-tests</artifactId>
+    <name>RWAMP Interop Tests — WAMP v2 interoperability (in-process + crossbar)</name>
+
+    <description>
+        Interoperability tests for the RWAMP WAMP v2 extension. Two cells:
+        an in-process cell (lego-flow WAMP role instances against the RWAMP
+        extended router, multi-realm incl. cross-realm rerouting) and a
+        Docker cell against TWO crossbar router instances (distinct realms,
+        per-instance role round trips, cross-instance isolation).
+        Excluded from install/deploy lifecycle — this module is for testing only.
+    </description>
+
+    <!-- Skip interop tests by default — only run when reference services are available -->
+    <properties>
+        <skipInteropTests>true</skipInteropTests>
+        <!-- Parallel interop group to run (see doc/ci-groups.md):
+             interop-inprocess | interop-wamp
+             Unset = run everything (default: all groups). -->
+        <interop.group/>
+        <!-- Fail when a group is requested but matches no tests (typo guard). -->
+        <interop.failIfNoTests>false</interop.failIfNoTests>
+        <!-- Crossbar instance 1 (realm1) / instance 2 (realm2), overridable per run -->
+        <interop.wamp.host>localhost</interop.wamp.host>
+        <interop.wamp.port>8081</interop.wamp.port>
+        <interop.wamp2.port>8082</interop.wamp2.port>
+    </properties>
+
+    <dependencies>
+        <!-- RWAMP modules under test (test scope — nothing here is published) -->
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-session</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-statistics</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-testament</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-reflection</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-virtual</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-rerouting</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-feature-registration</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-rest</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-api-providers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-api-publishers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>rwamp-api-web-services</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- lego-flow WAMP core (external upstream) -->
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>lego-flow-wamp</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Testing -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- Exclude from Maven install/deploy -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-install-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+
+            <!-- Skip interop tests by default — require explicit activation with reference services -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <skipTests>${skipInteropTests}</skipTests>
+                    <groups>${interop.group}</groups>
+                    <failIfNoTests>${interop.failIfNoTests}</failIfNoTests>
+                    <systemPropertyVariables>
+                        <interop.group>${interop.group}</interop.group>
+                        <interop.wamp.host>${interop.wamp.host}</interop.wamp.host>
+                        <interop.wamp.port>${interop.wamp.port}</interop.wamp.port>
+                        <interop.wamp2.port>${interop.wamp2.port}</interop.wamp2.port>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

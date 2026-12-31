@@ -26,6 +26,7 @@
         <module>rwamp-api-publishers</module>
         <module>rwamp-api-web-services</module>
         <module>rwamp-demos</module>
+        <module>rwamp-interop-tests</module>
     </modules>
 
     <properties>

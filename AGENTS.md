@@ -70,7 +70,7 @@ the requirements documents (append-only, commit-based).
 **Ownership rule:**
 - A change to a module MUST update THAT module's `doc/REQUIREMENTS.md`. A commit touching
   several modules adds an entry to EACH affected module's `doc/REQUIREMENTS.md`, scoped to
-  that module's own changes. (All 12 RWAMP modules are leaves — there are no aggregators.)
+  that module's own changes. (All 13 RWAMP modules are leaves — there are no aggregators.)
 - The top `doc/REQUIREMENTS.md` entry for a commit keeps only the summary plus REFERENCES to
   the module entries (module path + one line each) — and carries detailed information only
   when the change is GLOBAL (build system, CI pipeline, cross-module behavior, new modules).
@@ -214,16 +214,25 @@ See [doc/plan/PLAN.md](doc/plan/PLAN.md) for the complete module dependency grap
 **CRITICAL**: Two independent build systems (Maven and Gradle) must stay in sync.
 
 ### Key Points
-1. **Maven root POM declares all 12 modules** in `<modules>`; inter-module deps are
+1. **Maven root POM declares all 13 modules** in `<modules>`; inter-module deps are
    version-less `ssg` declarations with versions centralized in the root
    `dependencyManagement` block (a version-less dep with no entry fails the whole reactor).
-2. **Gradle uses settings.gradle.kts** — all 12 modules are explicitly included;
+2. **Gradle uses settings.gradle.kts** — all 13 modules are explicitly included;
    inter-module deps are `project(...)` references configured in the root `build.gradle.kts`
    subprojects block.
 3. **Dependency groupId is `ssg`** — RWAMP inter-module deps are `ssg:rwamp-*`;
    the upstream WAMP module is the EXTERNAL `ssg:lego-flow-wamp` (GitHub Packages or local Maven).
 4. **Every module present in one reactor MUST be present in the other.**
 5. Coverage tooling currently lives in `buildSrc` (JaCoCo tasks, see Test Strategy).
+6. **`rwamp-interop-tests` is NOT part of the normal build** — a plain
+   `./gradlew test` / `mvn test` never compiles or runs it (Gradle:
+   `compileTestJava`/`test` disabled unless `-PskipInteropTests=false`;
+   Maven: surefire `skipTests` defaults to `true`). It is test-only:
+   excluded from publishing (`nonLibraryModules`) and the coverage gate
+   (`coverageOutOfScope`). Its Gradle dependency list mirrors
+   `rwamp-interop-tests/pom.xml` — update BOTH when adding a dependency.
+   Group strategy, services, and the CI job: [doc/ci-groups.md](doc/ci-groups.md);
+   the protocol×reference×roles matrix: [doc/COMPATIBILITY.md](doc/COMPATIBILITY.md).
 
 ### Pre-Approved Build Commands
 ```bash
@@ -236,7 +245,7 @@ mvn clean install -DskipTests
 - [ ] `./gradlew compileJava` succeeds
 - [ ] No module references a non-`ssg` groupId for inter-module deps
 - [ ] All modules with tests declare JUnit + AssertJ test dependencies
-- [ ] Both reactors list the same 12-module set
+- [ ] Both reactors list the same 13-module set
 
 ---
 

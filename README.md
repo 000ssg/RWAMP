@@ -127,7 +127,8 @@ graph TD
 | `rwamp-api-publishers` | `ssg.rwamp.api.publisher` | Multi-format API publishing | 54 | 91% |
 | `rwamp-api-web-services` | `ssg.rwamp.api.webservices` | JAX-RS annotation scanning (weak dep) | 56 | 88% |
 | `rwamp-demos` | `ssg.rwamp.demo` | Usage examples & scenarios | n/a | n/a |
-| **Total** | | | **270** | **92%** |
+| `rwamp-interop-tests` | `ssg.rwamp.interop` | WAMP v2 interop (in-process + 2× crossbar) — opt-in | 14 (opt-in) | n/a |
+| **Total** | | | **280** | **92%** |
 
 ---
 
