@@ -11,7 +11,7 @@ in `doc/REQUIREMENTS.md`.
 - [x] Phase 3: coverage policy (retire buildSrc 50 % floor, per-module floors)
 - [x] Phase 4: testing (badges = fresh counts, run-set consistency, timing pins)
 - [x] Phase 5: interop (opt-in `rwamp-interop-tests` module, doc/ci-groups.md, doc/COMPATIBILITY.md)
-- [ ] Phase 6: CI (ci.yml re-shape + new release.yml + publish-hotfix.yml)
+- [x] Phase 6: CI (ci.yml re-shape + new release.yml + publish-hotfix.yml)
 - [ ] Phase 7: final verification + docs sync
 
 ## Key facts (verified)
@@ -25,5 +25,7 @@ in `doc/REQUIREMENTS.md`.
   modules; `junitPlatformVersion = "1.11.4"` (separate from junit-jupiter).
 - Coverage tooling: `buildSrc` JaCoCo tasks (50 % per-module floor + aggregate
   verification) — re-shaped in Phase 3 to the lego-flow gate pattern.
-- CI: single `ci.yml` only — `release.yml` and `publish-hotfix.yml` are missing
-  and land in Phase 6.
+- CI: `ci.yml` (label policy: `run-macos` / `run-windows` / `run-coverage` /
+  `run-interop`; real coverage gate; interop job with the two-group matrix)
+  + `release.yml` (tag `v*`) + `publish-hotfix.yml` (workflow_dispatch,
+  default branch `release-v0.2.0-fix`).

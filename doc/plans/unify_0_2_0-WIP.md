@@ -104,10 +104,10 @@ Findings (pinned in doc/COMPATIBILITY.md + the module's doc/REQUIREMENTS.md):
   form; spec text is camelCase) — the isolation test asserts the
   ERROR-not-RESULT contract against the live value
 
-### Phase 6 — CI
-- [ ] ci.yml re-shape (label policy; real coverage-gate job; interop job on `run-interop`)
-- [ ] `release.yml` + `publish-hotfix.yml` added
-- [ ] commit + REQUIREMENTS entry
+### Phase 6 — CI (closed 2026-12-31)
+- [x] ci.yml re-shape (mirrors lego-flow master / the PEX+MDB sibling pattern): ubuntu-24.04 always-on `build`; `build-macos` (`run-macos`) + `build-windows` (`run-windows`) ON-DEMAND — the old always-on ubuntu+macos matrix is replaced by the label policy; `coverage-gate` = the REAL Gradle gate (`-PenableCoverage=true jacocoCoverageGate jacocoAggregateReport`, `--rerun-tasks` — a cache-restored test task would not re-run the agent) on push to `master`/`productize` or PR with `run-coverage`; NEW `interoperability-tests` job on `run-interop` — matrix `interop-inprocess` (no services) / `interop-wamp` (2× crossbar via `docker-compose.wamp.yml`), per-group `COMPOSE_PROJECT_NAME`, stale-container pre-clean, in-container healthy + host-leg (8081/8082) gate with ONE bounded reset + diagnostic dump (lego-flow D-56/D-57 discipline), result-XML verification (Gradle 9's failOnNoDiscoveredTests is dead — a typo'd group runs zero tests and exits 0); triggers `prototype` → `master`/`productize` (sibling pattern; `prototype` is the legacy dev branch); `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`; every test-running job installs lego-flow-wamp to local Maven first (0.2.0-SNAPSHOT not resolvable from GitHub Packages)
+- [x] `release.yml` + `publish-hotfix.yml` added (both install lego-flow-wamp first; hotfix default branch `release-v0.2.0-fix`)
+- [x] commit + REQUIREMENTS entry (root GLOBAL — CI pipeline; RELEASE_PROCEDURE.md hotfix trigger wording + 11-published count fixed; root AGENTS.md CI Behavior section)
 
 ### Phase 7 — Final verification
 - [ ] checklist (both builds green, gate passes, interop green, docs verified per DOCUMENTATION_PRINCIPLES §6)

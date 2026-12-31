@@ -1,45 +1,58 @@
-# RWAMP — CI/CD Pipeline (Gradle-based)
-# Builds, tests, and validates all 8 modules with coverage gates.
+# RWAMP — CI/CD Pipeline
+# Builds, tests, and validates all modules with a real coverage gate.
 #
-# Build strategy:
-#   • Gradle handles everything: compile + unit tests + JaCoCo coverage reports
-#   • lego-flow is installed to local Maven as a dependency
-#   • Coverage verified at per-module (50%) and aggregate (80%) levels
+# Build strategy (unify_0_2_0 Phase 6, mirrors lego-flow master):
+#   • Gradle handles everything: compile + unit tests + JaCoCo coverage
+#   • The external ssg:lego-flow-wamp dependency (0.2.0-SNAPSHOT) is not
+#     resolvable from GitHub Packages — every test-running job installs it
+#     to the local Maven from the lego-flow source repository first
+#   • The coverage agent attaches ONLY for coverage runs (-PenableCoverage=true)
+#   • The coverage gate is a REAL gate: per-module LINE floors (80 % default,
+#     ratcheted baselines in root build.gradle.kts `coverageFloors`) +
+#     aggregate floor; missing exec data hard-fails; `rwamp-demos` and
+#     `rwamp-interop-tests` are out of scope (root build.gradle.kts
+#     `jacocoCoverageGate`; ledger: doc/plans/coverage/WIP_COVERAGE.md)
+#   • `rwamp-interop-tests` is NOT part of the normal build — a plain
+#     `./gradlew test` never compiles or runs it; it runs only in the
+#     dedicated interop job below, enabled by the `run-interop` label
 #
-# Conditional execution:
-#   Set `skip-coverage` label on PR to skip coverage gate
-#   Set `run-windows` label on PR to enable slow Windows build (disabled by default)
+# Conditional execution (label policy):
+#   Set `run-coverage` label on PR to enable the coverage gate (disabled
+#   by default; runs automatically on push to master/productize)
+#   Set `run-macos` label on PR to enable the macOS test run (disabled by
+#   default; ubuntu is the always-on platform)
+#   Set `run-windows` label on PR to enable the slow Windows build
+#   (disabled by default)
+#   Set `run-interop` label on PR to enable the interop job (disabled by
+#   default; the interop-wamp group needs the two crossbar instances from
+#   rwamp-interop-tests/docker-compose.wamp.yml — groups and services:
+#   doc/ci-groups.md)
 
 name: CI
 
 on:
   push:
-    branches: [prototype, master]
+    branches: [master, productize]
   pull_request:
-    branches: [master, prototype]
+    branches: [master, productize]
 
-permissions:
-  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   # ──────────────────────────────────────────────
-  # 1. Build & Test — Gradle (fast compile + unit tests)
-  #    --rerun-tasks ensures JaCoCo agent generates .exec files every time
+  # 1. Build & test — ubuntu is the always-on platform.
+  #    --rerun-tasks: a build-cache-restored test task would skip the
+  #    run (and any attached agent) — results must be fresh per job.
   # ──────────────────────────────────────────────
   build:
-    name: "Build & Test (${{ matrix.os }}, Java ${{ matrix.java }})"
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-        java: [25]
-      fail-fast: false
+    name: "Build & Test (ubuntu-24.04, Java 25)"
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # ── Java runtime ─────────────────────────
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
@@ -47,7 +60,6 @@ jobs:
           distribution: "temurin"
           cache: gradle
 
-      # ── Gradle build cache for dependency repository ──
       - name: Cache Gradle user home
         uses: actions/cache@v4
         with:
@@ -56,7 +68,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-caches-
 
-      # ── Maven cache for lego-flow local install ──
       - name: Cache lego-flow local Maven
         uses: actions/cache@v4
         with:
@@ -65,7 +76,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-m2-legoflow-
 
-      # ── Install lego-flow to local Maven ──
       - name: Install lego-flow to local Maven
         run: |
           cd /tmp
@@ -73,27 +83,75 @@ jobs:
           cd lego-flow
           mvn install -DskipTests -pl messaging/wamp -am
 
-      # ── Compile + test with Gradle (with JaCoCo instrumentation) ───────────────
       - name: Compile and run unit tests
-        run: |
-          ./gradlew clean compileJava test \
-            --parallel \
-            --rerun-tasks \
-            --no-daemon
+        run: ./gradlew clean test --parallel --rerun-tasks --no-daemon
         env:
           CI: true
 
-      # ── Upload test results (Gradle format) ───────────────────────────
       - name: Upload test results
         uses: actions/upload-artifact@v5
         with:
-          name: test-results-${{ matrix.os }}
+          name: test-results-ubuntu
           path: "**/build/reports/tests/test/index.html"
           retention-days: 30
 
   # ──────────────────────────────────────────────
-  # 1b. Windows Build (opt-in via label, disabled by default — 2× slower)
-  #     Activate on PR by adding the 'run-windows' label.
+  # 1a. macOS test run — ON-DEMAND (run-macos label).
+  # ──────────────────────────────────────────────
+  build-macos:
+    name: "Build & Test (macos-latest, Java 25)"
+    runs-on: macos-latest
+    if: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-macos') }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: "25"
+          distribution: "temurin"
+          cache: gradle
+
+      - name: Cache Gradle user home
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle.kts', '**/gradle.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-caches-
+
+      - name: Cache lego-flow local Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/ssg
+          key: ${{ runner.os }}-m2-legoflow-${{ hashFiles('**/build.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-legoflow-
+
+      - name: Install lego-flow to local Maven
+        run: |
+          cd /tmp
+          git clone https://github.com/000ssg/lego-flow.git --depth 1
+          cd lego-flow
+          mvn install -DskipTests -pl messaging/wamp -am
+
+      - name: Compile and run unit tests
+        run: ./gradlew clean test --parallel --rerun-tasks --no-daemon
+        env:
+          CI: true
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-results-macos
+          path: "**/build/reports/tests/test/index.html"
+          retention-days: 30
+
+  # ──────────────────────────────────────────────
+  # 1b. Windows Build — ON-DEMAND (run-windows label, disabled by
+  #     default — 2× slower).
   # ──────────────────────────────────────────────
   build-windows:
     name: "Build & Test (windows-latest, Java 25)"
@@ -135,7 +193,7 @@ jobs:
           mvn install -DskipTests -pl messaging/wamp -am
 
       - name: Compile and run unit tests
-        run: .\gradlew.bat clean compileJava test --parallel --rerun-tasks --no-daemon
+        run: .\gradlew.bat clean test --parallel --rerun-tasks --no-daemon
         env:
           CI: true
 
@@ -147,15 +205,24 @@ jobs:
           retention-days: 30
 
   # ──────────────────────────────────────────────
-  # 2. Coverage Gate — Gradle (HTML + XML JaCoCo reports)
-  #    Verifies per-module LINE floors (80% default) + aggregate floor (80%).
-  #    Can be skipped by adding 'skip-coverage' label on PR.
+  # 2. Coverage Gate — REAL gate. Runs automatically on push to
+  #    master/productize, or on PR with the `run-coverage` label.
+  #    The JaCoCo agent attaches only for this run (-PenableCoverage=true);
+  #    normal builds pay zero instrumentation cost. `jacocoCoverageGate`
+  #    fails the job if ANY in-scope module is below its LINE floor
+  #    (per-module `coverageFloors`, 80 % default) or the aggregate floor,
+  #    and hard-fails when exec data is missing. `rwamp-demos` and
+  #    `rwamp-interop-tests` are out of scope (the gate would see no exec
+  #    data for the interop module's disabled test tasks).
+  #    --rerun-tasks: a cache-restored test task does not re-run the
+  #    agent, so no exec file would be written and the gate would
+  #    hard-fail.
   # ──────────────────────────────────────────────
   coverage-gate:
     name: "Coverage Gate"
-    runs-on: ubuntu-latest
-    needs: build
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-coverage') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    if: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-coverage')) }}
 
     steps:
       - name: Checkout repository
@@ -191,15 +258,312 @@ jobs:
           cd lego-flow
           mvn install -DskipTests -pl messaging/wamp -am
 
-      - name: Verify coverage
+      - name: Run tests with JaCoCo and enforce the coverage gate
         run: ./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
         env:
           CI: true
 
-      # ── Upload JaCoCo HTML report for review ──────────────────────────
-      - name: Upload JaCoCo report
+      - name: Upload JaCoCo aggregate report
         uses: actions/upload-artifact@v5
+        if: always()
         with:
           name: jacoco-report
           path: build/jacoco/aggregate/html/
           retention-days: 30
+
+  # ──────────────────────────────────────────────
+  # 3. Interop — ON-DEMAND (run-interop label). One job per group:
+  #      interop-inprocess — no services (in-process extended router)
+  #      interop-wamp      — two crossbar instances (docker-compose.wamp.yml)
+  #    Opt-in module build: the Gradle task is disabled unless
+  #    -PskipInteropTests=false; the group maps to a JUnit @Tag filter
+  #    (-Pinterop.group). A typo'd group would run ZERO tests — the
+  #    verify step hard-fails on an empty result set (Gradle 9's
+  #    failOnNoDiscoveredTests does not guard against this). Groups,
+  #    services, and the tag conventions: doc/ci-groups.md.
+  # ──────────────────────────────────────────────
+  interoperability-tests:
+    name: "Interop (${{ matrix.group }})"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Enable on PR by adding the 'run-interop' label (disabled by default).
+    if: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'run-interop') }}
+    # One compose project PER GROUP: without this every interop job shares
+    # ONE project (named after the directory) on a shared GH-hosted VM —
+    # one group's `down --remove-orphans` would remove the OTHER groups'
+    # running containers, and a stale container on a recycled VM would
+    # contaminate the next job's `up`. Container names are unique per
+    # group, so per-group projects cannot interfere across groups.
+    env:
+      COMPOSE_PROJECT_NAME: rwamp-${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # No compose file, no containers: the in-process cell needs no
+          # services. The Docker steps below are skipped via
+          # matrix.file == ''.
+          - group: interop-inprocess
+            file: ""
+            containers: ""
+          # Two crossbar instances — separate router processes on distinct
+          # realms (wamp-router-1 :8081 realm1, wamp-router-2 :8082
+          # realm2). expectHostPorts: the published legs the tests connect
+          # to — the in-container healthcheck alone cannot prove them.
+          - group: interop-wamp
+            file: docker-compose.wamp.yml
+            containers: "wamp-router-1 wamp-router-2"
+            expectHostPorts: "8081 8082"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: "25"
+          distribution: "temurin"
+          cache: gradle
+
+      - name: Cache Gradle user home
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-caches-${{ hashFiles('**/*.gradle.kts', '**/gradle.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-caches-
+
+      - name: Cache lego-flow local Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/ssg
+          key: ${{ runner.os }}-m2-legoflow-${{ hashFiles('**/build.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-legoflow-
+
+      - name: Install lego-flow to local Maven
+        run: |
+          cd /tmp
+          git clone https://github.com/000ssg/lego-flow.git --depth 1
+          cd lego-flow
+          mvn install -DskipTests -pl messaging/wamp -am
+
+      # ── Start the group's Docker services (inprocess group: none) ──
+      - name: Start Docker services for ${{ matrix.group }}
+        if: ${{ matrix.file != '' }}
+        working-directory: rwamp-interop-tests
+        run: |
+          COMPOSE_FILE=${{ matrix.file }}
+          DIAG="$GITHUB_WORKSPACE/interop-diag-${{ matrix.group }}-${{ github.run_attempt }}.log"
+          # The diagnostic + pre-clean container list (no widened list
+          # needed here — the wait list IS the full group set).
+          DIAG_CONTAINERS="${{ matrix.containers }}"
+          EXPECT_HOST_PORTS="${{ matrix.expectHostPorts }}"
+          echo "Starting per-group services from ${COMPOSE_FILE} (project: ${COMPOSE_PROJECT_NAME})..."
+          # Shared diagnostic dump — one source of truth, written before
+          # the gate and sourced by the test-failure dump step below (each
+          # step is a fresh shell). Captures the container state AND the
+          # host-side listener state — the in-container view alone cannot
+          # explain a dead published leg.
+          cat > "$GITHUB_WORKSPACE/.interop-diagnose.sh" <<'DIAG_EOF'
+          diag() {
+            {
+              echo "=== interop diagnostics: ${COMPOSE_FILE} @ $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
+              echo "--- VM: $(nproc 2>/dev/null || echo '?') cores, memory ---"
+              free -m 2>/dev/null || true
+              echo "--- docker ps -a (project ${COMPOSE_PROJECT_NAME}) ---"
+              docker ps -a --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}" --format 'table {{.Names}}\t{{.Status}}\t{{.State}}' || true
+              for c in $DIAG_CONTAINERS; do
+                echo "--- container: $c ---"
+                # index, not {{.State.X}}: RestartCount/ExitCode/OOMKilled
+                # are omitempty (absent when 0/false) and a bare template
+                # reference errors on a missing map key, killing the whole
+                # format — index prints <no value> instead.
+                docker inspect --format 'state={{.State.Status}} restarts={{index .State "RestartCount"}} exit={{index .State "ExitCode"}} oom={{index .State "OOMKilled"}} startedAt={{.State.StartedAt}} finishedAt={{.State.FinishedAt}}' "$c" 2>&1 || true
+                echo "--- health (last 3 checks) ---"
+                docker inspect --format '{{json .State.Health}}' "$c" 2>&1 | head -c 4000 || true
+                echo ""
+                echo "--- logs (tail 100) ---"
+                docker logs --tail 100 "$c" 2>&1 || true
+              done
+              if [ -n "${EXPECT_HOST_PORTS:-}" ]; then
+                local port_regex
+                port_regex=$(printf '%s' "$EXPECT_HOST_PORTS" | tr ' ' '|')
+                echo "--- host-side listeners (the leg the test connects to): ${EXPECT_HOST_PORTS} ---"
+                # The port must be followed by a non-digit (the column
+                # separator — ss lines END in the remote address, so a
+                # bare $ anchor matches nothing) or EOL (netstat's dot
+                # form `*.8081`).
+                { ss -ltn 2>/dev/null || netstat -an 2>/dev/null | grep LISTEN; } | grep -E "[:.](${port_regex})([^0-9]|$)" || echo "(no host listener on any expected port)"
+                for c in $DIAG_CONTAINERS; do
+                  echo "--- docker port: $c ---"
+                  docker port "$c" 2>&1 || true
+                done
+              fi
+            } | tee -a "$DIAG"
+          }
+          DIAG_EOF
+          source "$GITHUB_WORKSPACE/.interop-diagnose.sh"
+          wait_healthy() {
+            local timeout=180 elapsed=0 interval=5 c status all_healthy
+            while [ $elapsed -lt $timeout ]; do
+              all_healthy=true
+              for c in $DIAG_CONTAINERS; do
+                status=$(docker inspect --format='{{.State.Health.Status}}' "$c" 2>/dev/null || echo "not_found")
+                if [ "$status" != "healthy" ]; then
+                  all_healthy=false
+                  echo "  $c: $status"
+                fi
+              done
+              if [ "$all_healthy" = true ]; then
+                echo "All services healthy!"
+                docker compose -f "${COMPOSE_FILE}" ps
+                return 0
+              fi
+              elapsed=$((elapsed + interval))
+              echo "Waiting... (${elapsed}s / ${timeout}s)"
+              sleep $interval
+            done
+            return 1
+          }
+          # wait_host_legs: the in-container healthcheck proves the app
+          # listens inside the container — it does NOT prove the published
+          # leg the test connects to (host 127.0.0.1:<port> ->
+          # docker-proxy -> container). Probe each expected port from the
+          # host, at the same endpoint the test uses — 127.0.0.1
+          # explicitly (localhost can resolve ::1 first). Groups without
+          # expectHostPorts: no-op.
+          wait_host_legs() {
+            local timeout=60 elapsed=0 interval=5 port ok tq
+            [ -z "${EXPECT_HOST_PORTS:-}" ] && return 0
+            # A bounded probe when coreutils `timeout` exists; the bare
+            # probe otherwise (a missing binary must read as a slower
+            # probe, never as "leg dead" — these loopback connects are
+            # refused, not filtered, so the bare probe cannot hang).
+            tq="timeout 5"
+            command -v timeout >/dev/null 2>&1 || tq=""
+            echo "Waiting for the published legs ${EXPECT_HOST_PORTS} from the host..."
+            while [ $elapsed -lt $timeout ]; do
+              ok=true
+              for port in $EXPECT_HOST_PORTS; do
+                if ! $tq bash -c "exec 3<>/dev/tcp/127.0.0.1/$port" 2>/dev/null; then
+                  ok=false
+                  echo "  host leg 127.0.0.1:$port: not accepting"
+                fi
+              done
+              if [ "$ok" = true ]; then
+                echo "All host legs accepting!"
+                return 0
+              fi
+              elapsed=$((elapsed + interval))
+              echo "Waiting for host legs... (${elapsed}s / ${timeout}s)"
+              sleep $interval
+            done
+            return 1
+          }
+          # Ready = in-container healthy AND the published leg accepting
+          # from the host.
+          wait_all_ready() {
+            wait_healthy || return 1
+            wait_host_legs
+          }
+          # Pre-clean: a recycled runner may carry a STALE container from a
+          # prior run — force-killed before its Stop step, left exited with
+          # a frozen `unhealthy` health, or alive holding the published
+          # ports. `compose up` fails on the name collision and `down`
+          # cannot remove it (no project label), so the gate would read
+          # the stale container's frozen state or die on a port collision.
+          # Container names are unique per group, so removal by name can
+          # never touch another group's services.
+          for c in $DIAG_CONTAINERS; do
+            docker rm -f "$c" >/dev/null 2>&1 || true
+          done
+          if ! docker compose -f "${COMPOSE_FILE}" up -d; then
+            echo "ERROR: docker compose up failed"
+            diag
+            exit 1
+          fi
+          echo "Waiting for $DIAG_CONTAINERS to become ready (healthy + host legs)..."
+          # Self-healing: the transient runner-environment failure class
+          # (published-port refusal, in-container health failure, a
+          # container dying after the healthy pass) gets ONE bounded
+          # environment reset (down + up + full re-wait) with a diagnostic
+          # dump on both sides — not a longer wait (Flake-Fix Discipline:
+          # classify before fixing).
+          if ! wait_all_ready; then
+            echo "First start did not reach ready — dumping diagnostics, then ONE bounded environment reset..."
+            diag
+            docker compose -f "${COMPOSE_FILE}" down --remove-orphans
+            if ! docker compose -f "${COMPOSE_FILE}" up -d; then
+              echo "ERROR: docker compose up (reset) failed"
+              diag
+              exit 1
+            fi
+            if ! wait_all_ready; then
+              echo "ERROR: services still not ready after the bounded reset"
+              diag
+              exit 1
+            fi
+          fi
+
+      - name: Run ${{ matrix.group }} interop tests (Gradle)
+        run: ./gradlew :rwamp-interop-tests:test -PskipInteropTests=false -Pinterop.group=${{ matrix.group }} --no-daemon
+        env:
+          CI: true
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+      # ── Verify the group run produced results ──
+      # A typo'd or empty interop.group runs ZERO tests and Gradle exits
+      # 0 — Gradle 9's failOnNoDiscoveredTests does not guard against
+      # this (doc/ci-groups.md tag conventions). Hard-fail on an empty
+      # result set.
+      - name: Verify the group run produced test results
+        run: |
+          DIR=rwamp-interop-tests/build/test-results/test
+          if [ ! -d "$DIR" ]; then
+            echo "ERROR: no test-results directory — the tests did not run"
+            exit 1
+          fi
+          TOTAL=0
+          CLASSES=0
+          for f in "$DIR"/TEST-*.xml; do
+            [ -e "$f" ] || continue
+            CLASSES=$((CLASSES + 1))
+            n=$(grep -o 'tests="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*' || echo 0)
+            TOTAL=$((TOTAL + n))
+          done
+          echo "Group ${{ matrix.group }}: $TOTAL tests in $CLASSES classes"
+          if [ "$TOTAL" -eq 0 ]; then
+            echo "ERROR: zero tests executed — check the interop.group tag mapping"
+            exit 1
+          fi
+
+      - name: Dump interop diagnostics (on test failure)
+        if: failure() && ${{ matrix.file != '' }}
+        working-directory: rwamp-interop-tests
+        run: |
+          # The gate verifies readiness BEFORE the tests; a failure while
+          # the tests run (the published leg dying mid-run) would leave
+          # no diagnostic. Dump the same shared state the gate dumps, so
+          # the next such failure arrives with container + host-side
+          # evidence (ExitCode, RestartCount, OOMKilled, host listeners).
+          # Fresh shell: re-set the variables the shared script reads.
+          DIAG="$GITHUB_WORKSPACE/interop-diag-${{ matrix.group }}-${{ github.run_attempt }}.log"
+          COMPOSE_FILE="${{ matrix.file }}"
+          DIAG_CONTAINERS="${{ matrix.containers }}"
+          EXPECT_HOST_PORTS="${{ matrix.expectHostPorts }}"
+          source "$GITHUB_WORKSPACE/.interop-diagnose.sh" 2>/dev/null || exit 0
+          diag
+
+      - name: Upload interop diagnostics (on failure)
+        if: failure() && ${{ matrix.file != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: interop-diag-${{ matrix.group }}
+          path: interop-diag-${{ matrix.group }}-*.log
+          if-no-files-found: ignore
+
+      - name: Stop Docker services
+        if: always() && ${{ matrix.file != '' }}
+        run: cd rwamp-interop-tests && docker compose -f ${{ matrix.file }} down --remove-orphans

@@ -357,6 +357,29 @@ Both reactors must list the same module set and run the same test set.
 
 ---
 
+## CI Behavior
+
+- **ubuntu is the always-on platform**; the `run-macos` label on a PR
+  enables the macOS test run (disabled by default)
+- The `run-windows` label on a PR enables the Windows test run (disabled by
+  default)
+- The coverage gate is a REAL gate (per-module LINE floors + aggregate
+  floor, root `build.gradle.kts` `jacocoCoverageGate`; ledger:
+  [doc/plans/coverage/WIP_COVERAGE.md](doc/plans/coverage/WIP_COVERAGE.md))
+  and is **disabled by default on PRs** — it runs automatically on push to
+  `master`/`productize`, or on PR with the `run-coverage` label
+- `rwamp-interop-tests` runs ONLY in the dedicated `interoperability-tests`
+  job, enabled by the `run-interop` PR label — a normal CI build never
+  compiles or runs it (groups, services, and the tag conventions:
+  [doc/ci-groups.md](doc/ci-groups.md); the reference matrix:
+  [doc/COMPATIBILITY.md](doc/COMPATIBILITY.md))
+- Node.js 24 is forced via `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`
+- The external `ssg:lego-flow-wamp` (0.2.0-SNAPSHOT) is not resolvable from
+  GitHub Packages — every test-running job installs it to the local Maven
+  from the lego-flow source repository first
+
+---
+
 ## Versioning
 
 | Project | Version |

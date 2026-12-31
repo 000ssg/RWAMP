@@ -306,3 +306,54 @@ doc/ARCHITECTURE.md.
 ### REFERENCES
 - rwamp-interop-tests/doc/REQUIREMENTS.md — full module entry (cells, the
   3-iteration crossbar topology record, helpers, docs)
+
+## Commit: unify_0_2_0 Phase 6 — CI (label policy, real coverage gate, interop job, release workflows) (2026-12-31)
+
+### Changes
+- GLOBAL: `.github/workflows/ci.yml` re-shaped to the lego-flow master /
+  PEX+MDB sibling pattern.
+  - Platform policy: ubuntu-24.04 always-on `build`; the old always-on
+    ubuntu+macos matrix is replaced by `build-macos` (`run-macos` label)
+    and `build-windows` (`run-windows` label), both ON-DEMAND.
+  - `coverage-gate`: the REAL Gradle gate —
+    `./gradlew clean test --rerun-tasks -PenableCoverage=true
+    jacocoCoverageGate jacocoAggregateReport` (per-module LINE floors, 80 %
+    default, + aggregate floor; missing exec hard-fails; `rwamp-demos` +
+    `rwamp-interop-tests` out of scope). `--rerun-tasks` is required: a
+    build-cache-restored test task does not re-run the agent, so no exec
+    file would be written and the gate would hard-fail. Runs on push to
+    `master`/`productize`, or on PR with `run-coverage` (disabled by
+    default on PRs).
+  - NEW `interoperability-tests` job, enabled by the `run-interop` PR
+    label: matrix `interop-inprocess` (no services) / `interop-wamp`
+    (TWO crossbar instances via `rwamp-interop-tests/
+    docker-compose.wamp.yml`); per-group `COMPOSE_PROJECT_NAME`;
+    stale-container pre-clean; readiness = in-container healthy AND the
+    host-side published legs (8081/8082) accepting, with ONE bounded
+    environment reset + diagnostic dump on failure (the lego-flow D-56/
+    D-57 interop-gate discipline, adapted); a verify step hard-fails on
+    an empty result set (Gradle 9's `failOnNoDiscoveredTests` is dead —
+    a typo'd `interop.group` runs zero tests and exits 0).
+  - Triggers: `prototype`/`master` → `master`/`productize` (the sibling
+    pattern; `prototype` is the legacy dev branch).
+  - `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true` (Node.js 24).
+  - Every test-running job (build, build-macos, build-windows,
+    coverage-gate, interop) installs `ssg:lego-flow-wamp:0.2.0-SNAPSHOT`
+    to the local Maven from the lego-flow source repository first — the
+    snapshot is not resolvable from GitHub Packages.
+- NEW `.github/workflows/release.yml` — tag `v*` push: build + test +
+  publish to GitHub Packages + GitHub Release (installs lego-flow first).
+- NEW `.github/workflows/publish-hotfix.yml` — workflow_dispatch
+  (branch default `release-v0.2.0-fix`, version, tag_name): build + test
+  + publish + tag & push + GitHub Release.
+- `doc/RELEASE_PROCEDURE.md`: hotfix trigger wording corrected (manual
+  workflow trigger; the workflow creates + pushes the tag — not
+  tag-triggered) and the published-artifact count 12 → 11 library
+  modules (`rwamp-demos` + `rwamp-interop-tests` are never published).
+- Root AGENTS.md: CI Behavior section (label policy + real-gate policy +
+  interop job + lego-flow install rule).
+
+### Verification
+- All three workflows parse as valid YAML; jobs/matrix verified
+  (ci: build, build-macos, build-windows, coverage-gate,
+  interoperability-tests with the two-group matrix).
