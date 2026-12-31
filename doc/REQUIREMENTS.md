@@ -1,26 +1,7 @@
-# RWAMP — Requirements Evolution
+# RWAMP — Requirements
 
-> Cross-references: [README](../README.md) | [Architecture](ARCHITECTURE.md) | [Code Overview](CODE_OVERVIEW.md)
-
----
-
-## Module Timeline Overview
-
-- **Start Date**: 2026-08-13
-- **Total Tests**: 92
-- **Version**: 0.1.0-SNAPSHOT
-- **Purpose**: Production-grade WAMP v2 extensions built on lego-flow's WAMP implementation
-
----
-
-## Table of Contents
-
-- [Module Timeline Overview](#module-timeline-overview)
-- **Commits by date (newest → oldest)**
-  - [cd19f6b — CI: Gradle-only pipeline + JaCoCo coverage gate](#cd19f6b)
-  - [9e3e173 — Phase 4: Pattern Registration & Meta API](#9e3e173)
-  - [51dc9b2 — Phase 2 & 3: Reflection, Testament, Virtual, REST, Rerouting](#51dc9b2)
-  - [a5d72ee — Phase 1: Foundation](#a5d72ee)
+Append-only, commit-based history. Current state lives in README.md and
+doc/ARCHITECTURE.md.
 
 ---
 
@@ -180,3 +161,22 @@
 ---
 
 **Last Updated**: 2026-08-14
+
+## Commit: unify_0_2_0 Phase 1 — structure & docs (2026-12-31)
+
+### Changes
+- Full lego-flow documentation tier across all 12 flat modules + root:
+  - `doc/DOCUMENTATION_PRINCIPLES.md` cloned (RWAMP appendix: flat module set, no aggregators; test patterns live in root AGENTS.md "Test Strategy")
+  - module `AGENTS.md` (purpose / Key Types / Module Invariants) + `CLAUDE.md` symlink in all 12 modules; 13 `CLAUDE.md` symlinks total (incl. root)
+  - root AGENTS.md extended: Requirements ownership rule, Standard Module Structure + Documentation Scoping + Format Rules, Build System Consistency, Final Verification Protocol (both reactors); all CODE_OVERVIEW references removed
+- `CODE_OVERVIEW.md` merged into `doc/ARCHITECTURE.md` and removed (11 files): unique sections (Source Structure, Design Notes, Source Files, Class Relationships, Package Convention, Key Design Notes) ported; redundant Key Classes tables, the stale 8-module tree / dependency graph, and the volatile coverage/test-strategy sections dropped
+- `doc/` tier seeded for `rwamp-api-providers` + `rwamp-api-publishers` (ARCHITECTURE + REQUIREMENTS; api-publishers also COMPLIANCE — `WampApiPublisher` is its WAMP surface); api-providers has no WAMP-spec surface → Compliance cell n/a in root README
+- root `doc/COMPLIANCE.md` created: WAMP v2 spec pin (canonical `wamp_latest_ietf.html`; the previously referenced `wamp_latest_throne.html` is a dead URL — all 4 module references fixed, one of them a space-typo URL) + per-module compliance index
+- badge blocks (Java/Version/Tests/License) added to all 12 module READMEs — seed counts from test sources, refreshed by the Phase 4 fresh run; demos carries no Tests badge (no tests)
+- `PROGRESS.md` + `doc/RELEASE_PROCEDURE.md` created (hotfix branch `release-v0.2.0-fix`)
+- `**Last Updated**` date footers removed from all current-state docs (10 ARCHITECTURE + 9 COMPLIANCE)
+- legacy header in this file (start date / total tests / commit TOC) removed; existing commit entries preserved as history
+
+### REFERENCES
+- rwamp-api-providers/doc/REQUIREMENTS.md — doc/ tier seeded
+- rwamp-api-publishers/doc/REQUIREMENTS.md — doc/ tier seeded

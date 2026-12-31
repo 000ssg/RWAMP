@@ -2,7 +2,7 @@
 
 ## WAMP Specification Reference
 
-Pattern-based registration is part of the [WAMP Advanced Profile](https://wamp-proto.org/wamp_latest throne.html#advanced-profile).
+Pattern-based registration is part of the [WAMP Advanced Profile](https://wamp-proto.org/wamp_latest_ietf.html).
 
 ### Implemented Features
 
@@ -17,7 +17,3 @@ Pattern-based registration is part of the [WAMP Advanced Profile](https://wamp-p
 ### Known Deviations
 
 - Wildcard matching uses `*` for single-segment matching only (consistent with WAMP spec)
-
----
-
-**Last Updated**: 2026-08-14

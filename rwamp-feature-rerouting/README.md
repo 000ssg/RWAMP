@@ -1,5 +1,10 @@
 # rwamp-feature-rerouting
 
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.1.0-SNAPSHOT](https://img.shields.io/badge/version-0.1.0-SNAPSHOT-orange)
+![Tests 30](https://img.shields.io/badge/tests-30-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Cross-realm RPC forwarding for WAMP.
 
 ## Overview
@@ -34,5 +39,5 @@ router.route(new WampMessage.Call(1, options, "wamp.reroute.call", args), transp
 
 ## Cross-references
 
-- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Code Overview](doc/CODE_OVERVIEW.md) | [Compliance](doc/COMPLIANCE.md)
+- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Compliance](doc/COMPLIANCE.md)
 - [Root Architecture](../doc/ARCHITECTURE.md) | [Root README](../README.md)

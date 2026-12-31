@@ -1,5 +1,10 @@
 # rwamp-feature-reflection
 
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.1.0-SNAPSHOT](https://img.shields.io/badge/version-0.1.0-SNAPSHOT-orange)
+![Tests 12](https://img.shields.io/badge/tests-12-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Runtime introspection for WAMP routers.
 
 ## Overview
@@ -36,5 +41,5 @@ router.route(new WampMessage.Call(1, Map.of(), "wamp.reflection.procedure.list",
 
 ## Cross-references
 
-- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Code Overview](doc/CODE_OVERVIEW.md) | [Compliance](doc/COMPLIANCE.md)
+- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Compliance](doc/COMPLIANCE.md)
 - [Root Architecture](../doc/ARCHITECTURE.md) | [Root README](../README.md)

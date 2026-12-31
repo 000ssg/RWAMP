@@ -64,46 +64,22 @@ mvn test
 
 ### 1. Requirements Documentation
 
-**Primary Rule:** All requirements, design decisions, and their evolution MUST be tracked in `doc/REQUIREMENTS.md`.
+**Primary Rule:** All requirements, design decisions, and their evolution MUST be tracked in
+the requirements documents (append-only, commit-based).
 
-#### When Adding Features:
-1. **Document Original Request**: Add verbatim user request at the start of each commit section
-2. **Reformulate Requirements**: List clear, specific technical requirements
-3. **Final Design Decisions**: Document what was chosen and why
-4. **Implementation Details**: List files changed, features added
-5. **Test Coverage**: Document tests added and total test count
+**Ownership rule:**
+- A change to a module MUST update THAT module's `doc/REQUIREMENTS.md`. A commit touching
+  several modules adds an entry to EACH affected module's `doc/REQUIREMENTS.md`, scoped to
+  that module's own changes. (All 12 RWAMP modules are leaves — there are no aggregators.)
+- The top `doc/REQUIREMENTS.md` entry for a commit keeps only the summary plus REFERENCES to
+  the module entries (module path + one line each) — and carries detailed information only
+  when the change is GLOBAL (build system, CI pipeline, cross-module behavior, new modules).
+- Entry format: `## Commit: <summary> (<date>)` with a `### Changes` bullet list (newer
+  entries; older entries keep their original structure).
 
-#### REQUIREMENTS.md Structure:
-```markdown
-## Commit: `<hash>` - <Feature Name> (Date)
-
-### Original Request
-> "verbatim user request from conversation or discussion transcript"
-
-### Reformulated Requirements
-1. Specific technical requirement
-2. Another requirement
-...
-
-### Final Design Decisions
-- Architectural choices with rationale
-- Trade-offs considered
-
-### Implementation Details
-- Files modified/created
-- Key features implemented
-
-### Test Coverage
-- New tests added
-- Total tests passing
-
-### Cost Estimate
-| Metric | Value |
-|--------|-------|
-| Files created/modified | N |
-| Lines added/removed | +A / -B |
-| Tests added | N (total: M) |
-```
+**Current-state docs hold no history.** README / AGENTS / doc/ARCHITECTURE / doc/COMPLIANCE
+describe the CURRENT state only — no dates, no "as of", no branch references, no "moved from
+X", no run-by-run narrative. History lives in git history and in the REQUIREMENTS.md docs.
 
 ### 2. Architecture Documentation
 
@@ -113,24 +89,17 @@ mvn test
 - Unlike REQUIREMENTS.md (append-only, historical), ARCHITECTURE.md is **edited in place** to reflect the latest state
 - Sections: module purpose, key abstractions, design patterns, data flow, extension points, thread safety model
 
-### 3. Code Overview Documentation
+### 3. Compliance Documentation
 
-**CODE_OVERVIEW.md** (`doc/CODE_OVERVIEW.md`) documents the source structure and key classes.
-
-- Maintained at the root level and per-module level
-- Lists source structure with file-by-file descriptions
-- Documents key abstractions and design decisions
-- Cross-references README, Architecture, and Requirements
-
-### 4. Compliance Documentation
-
-**COMPLIANCE.md** (`doc/COMPLIANCE.md`) documents WAMP specification compliance per module.
+**COMPLIANCE.md** documents WAMP specification compliance. The root `doc/COMPLIANCE.md` pins
+the WAMP v2 specification (version + canonical URL) and holds the project-level compliance
+summary; per-module `doc/COMPLIANCE.md` files exist where a module implements spec sections
+directly.
 
 - Lists WAMP spec sections implemented
 - Notes known deviations
-- Per-module compliance files in each module's `doc/` directory
 
-### 5. Git Commit Practices
+### 4. Git Commit Practices
 
 #### Commit Message Format:
 ```
@@ -168,23 +137,48 @@ Use Mermaid `graph TD` or `graph LR` for architecture diagrams. Use Mermaid sequ
 
 ### Documentation Update Checklist
 Before committing changes that affect code structure:
-1. Update README.md: Performance section, module table, architecture diagram, test counts
-2. Update doc/ARCHITECTURE.md: Update Mermaid diagrams if module structure changed
-3. Update doc/REQUIREMENTS.md: Add commit entry with all sections
-4. Update doc/CODE_OVERVIEW.md: Update source structure if files changed
-5. Update per-module docs: README, ARCHITECTURE, REQUIREMENTS, COMPLIANCE, CODE_OVERVIEW
+1. Update README.md: module descriptions, build instructions, `Tests` badge if the count changed
+2. Update doc/ARCHITECTURE.md: source structure + design notes if files changed
+3. Update doc/REQUIREMENTS.md: commit entry (see the ownership rule above)
+4. Update per-module docs: README, ARCHITECTURE, REQUIREMENTS, COMPLIANCE where the spec applies
 
-### Per-Module Documentation Structure
-Each RWAMP module must have:
+### Standard Module Structure
+Every leaf module MUST have all files. New modules without these are **non-compliant**.
+The complete rule set (tiers, ownership, formatting, new-module checklist, verification
+discipline) is [doc/DOCUMENTATION_PRINCIPLES.md](doc/DOCUMENTATION_PRINCIPLES.md).
 ```
 <module>/
-├── README.md                    — module overview, usage, API table, cross-refs
-└── doc/
-    ├── ARCHITECTURE.md          — module purpose, abstractions, data flow, thread safety
-    ├── REQUIREMENTS.md          — requirements timeline, phase, test count
-    ├── CODE_OVERVIEW.md         — source structure, key classes, design notes
-    └── COMPLIANCE.md            — WAMP spec compliance, known deviations
+  README.md                 — overview, usage, API table; dependency badges (Tests shield = home of the test count)
+  AGENTS.md                 — module conventions: purpose, key types table, module invariants (references root AGENTS.md)
+  CLAUDE.md                 — symlink: CLAUDE.md -> AGENTS.md
+  pom.xml                   — Maven POM
+  build.gradle.kts          — Gradle build
+  doc/
+    ARCHITECTURE.md         — module purpose, source structure, key abstractions, design notes
+    COMPLIANCE.md           — WAMP spec compliance (where the module implements spec sections)
+    REQUIREMENTS.md         — append-only, commit-based history
 ```
+
+#### Documentation Scoping (what each doc may hold)
+
+- **AGENTS.md / CLAUDE.md** — strategic + important tactical only: module purpose, key
+  interfaces, package breakdown, module-specific conventions/invariants, test *patterns*,
+  1–2 line tactical implications of recent fixes (with a pointer to ARCHITECTURE.md).
+  **Never**: test counts (total or per-suite), CI run IDs / per-run narratives, dates,
+  "as of", branch references, iteration stories.
+- **README.md** — current overall info that MAY depend on commit: overview, features,
+  quick-start, badges. The `Tests` shield is the home of the test count.
+- **doc/ARCHITECTURE.md** — design decisions + distilled rationale (mechanism + invariant).
+  No run-by-run narrative, no dates.
+- **doc/REQUIREMENTS.md** — append-only history: per-commit entries, the "why" record.
+
+#### Documentation Format Rules
+
+- **README.md**: shields (Java, Version, Tests, License); Mermaid or text — no ASCII art
+- **doc/ARCHITECTURE.md**: Mermaid diagrams (graph TD, LR, sequenceDiagram) — no ASCII art
+- **doc/COMPLIANCE.md**: spec sections → status → test ref
+- **doc/REQUIREMENTS.md**: commit-based entries (append-only, historical)
+- **AGENTS.md**: references root AGENTS.md; carries no volatile per-commit info
 
 ---
 
@@ -198,7 +192,7 @@ Each RWAMP module must have:
   is in test scope and unavailable as a transitive dependency)
 - **Separate transport pairs** — when testing router interactions, use separate InMemoryTransport
   pairs for different sessions to avoid message cross-contamination
-- **JaCoCo coverage** — aggregate target 80%+, per-module minimum 50%
+- **JaCoCo coverage** — per-module LINE floor 50 % (buildSrc aggregate verification); target: aggregate 80 %+
 
 ---
 
@@ -209,9 +203,40 @@ Each RWAMP feature module:
 - Depends on `ssg:lego-flow-wamp`
 - Uses `ssg.rwamp.<category>.<name>` package
 - Has dedicated tests with local `InMemoryTransport`
-- Has `README.md` and `doc/` directory with ARCHITECTURE, REQUIREMENTS, CODE_OVERVIEW, COMPLIANCE
+- Has the full standard module structure (see Standard Module Structure above)
 
 See [doc/plan/PLAN.md](doc/plan/PLAN.md) for the complete module dependency graph.
+
+---
+
+## Build System Consistency
+
+**CRITICAL**: Two independent build systems (Maven and Gradle) must stay in sync.
+
+### Key Points
+1. **Maven root POM declares all 12 modules** in `<modules>`; inter-module deps are
+   version-less `ssg` declarations with versions centralized in the root
+   `dependencyManagement` block (a version-less dep with no entry fails the whole reactor).
+2. **Gradle uses settings.gradle.kts** — all 12 modules are explicitly included;
+   inter-module deps are `project(...)` references configured in the root `build.gradle.kts`
+   subprojects block.
+3. **Dependency groupId is `ssg`** — RWAMP inter-module deps are `ssg:rwamp-*`;
+   the upstream WAMP module is the EXTERNAL `ssg:lego-flow-wamp` (GitHub Packages or local Maven).
+4. **Every module present in one reactor MUST be present in the other.**
+5. Coverage tooling currently lives in `buildSrc` (JaCoCo tasks, see Test Strategy).
+
+### Pre-Approved Build Commands
+```bash
+mvn clean install -DskipTests
+./gradlew test
+```
+
+### Verification Checklist
+- [ ] `mvn compile -DskipTests` succeeds
+- [ ] `./gradlew compileJava` succeeds
+- [ ] No module references a non-`ssg` groupId for inter-module deps
+- [ ] All modules with tests declare JUnit + AssertJ test dependencies
+- [ ] Both reactors list the same 12-module set
 
 ---
 
@@ -222,13 +247,13 @@ When adding a new feature module (e.g., `rwamp-feature-<name>`):
 1. Create directory: `rwamp-feature-<name>/src/main/java/ssg/rwamp/feature/<name>/`
 2. Create directory: `rwamp-feature-<name>/src/test/java/ssg/rwamp/feature/<name>/`
 3. Create directory: `rwamp-feature-<name>/doc/`
-4. Add `pom.xml` (following `rwamp-feature-session/pom.xml` pattern)
-5. Add to `settings.gradle.kts` include list
+4. Add `pom.xml` (following `rwamp-feature-session/pom.xml` pattern) — version-less `ssg` inter-module deps
+5. Add to `settings.gradle.kts` include list AND the root Maven `<modules>` — both reactors must list the module
 6. Copy `InMemoryTransport.java` from an existing module's test sources
-7. Create `README.md` with usage, API table, cross-refs
-8. Create `doc/ARCHITECTURE.md`, `doc/REQUIREMENTS.md`, `doc/CODE_OVERVIEW.md`, `doc/COMPLIANCE.md`
+7. Create `README.md` with badges (Java/Version/Tests/License), usage, API table, cross-refs
+8. Create `AGENTS.md` (purpose, key types table, invariants) + `CLAUDE.md` symlink + `doc/ARCHITECTURE.md` + `doc/REQUIREMENTS.md` (seeded); `doc/COMPLIANCE.md` where the WAMP spec applies
 9. Implement feature classes and tests
-10. Verify: `./gradlew test jacocoAggregateVerification --no-daemon`
+10. Verify: `mvn clean test` AND `./gradlew clean test --rerun-tasks` (both reactors)
 
 ---
 
@@ -302,9 +327,15 @@ subprojects {
 **Key:** `junitPlatformVersion = "1.11.4"` (not `5.11.4`) — junit-platform uses
 separate versioning from junit-jupiter.
 
-### Dual Build Verification
+### Final Verification Protocol (MUST run before reporting "verified")
 
-Both Maven and Gradle builds must pass before reporting changes as verified.
+**Before any commit with code changes, run BOTH build systems:**
+
+1. **Maven:** `mvn clean test`
+2. **Gradle:** `./gradlew clean test --rerun-tasks`
+
+**NEVER report "verified" without explicitly running BOTH clean test commands.**
+Both reactors must list the same module set and run the same test set.
 
 ---
 
@@ -313,7 +344,7 @@ Both Maven and Gradle builds must pass before reporting changes as verified.
 | Branch | Purpose |
 |--------|---------|
 | `master` | Clean main branch |
-| `prototype` | All development; implementation commits |
+| feature branches | Development happens on branches (e.g. `unify_0_2_0`) and lands in `master` via owner-authorized merge |
 
 ---
 

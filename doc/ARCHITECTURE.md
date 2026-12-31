@@ -1,6 +1,6 @@
 # RWAMP — Architecture
 
-> Cross-references: [README](../README.md) | [Code Overview](CODE_OVERVIEW.md) | [Requirements](REQUIREMENTS.md)
+> Cross-references: [README](../README.md) | [Requirements](REQUIREMENTS.md)
 
 This document describes the current architectural decisions for the RWAMP project. It is edited in place to always reflect the latest state.
 
@@ -133,6 +133,25 @@ Stateful management classes (`TestamentManager`, `VirtualSessionManager`, `Refle
 
 **rwamp-api-web-services**: xLib-inspired weak dependency pattern for scanning web-service annotations. `AnnotationScanner` dynamically loads annotation classes via `Class.forName()` — zero compile-time dependency on JAX-RS. `JaxRsApiProvider` auto-detects Jakarta EE vs Java EE namespace. `GenericAnnotationApiProvider` allows user-configured annotation sets. Gracefully degrades when annotations are absent from classpath.
 
+## Package Convention
+
+All packages under `ssg.rwamp`:
+
+| Package | Module |
+|---------|--------|
+| `ssg.rwamp.feature.session` | rwamp-feature-session |
+| `ssg.rwamp.feature.statistics` | rwamp-feature-statistics |
+| `ssg.rwamp.feature.testament` | rwamp-feature-testament |
+| `ssg.rwamp.feature.virtual` | rwamp-feature-virtual |
+| `ssg.rwamp.feature.reflection` | rwamp-feature-reflection |
+| `ssg.rwamp.rest` | rwamp-rest |
+| `ssg.rwamp.feature.rerouting` | rwamp-feature-rerouting |
+| `ssg.rwamp.feature.registration` | rwamp-feature-registration |
+| `ssg.rwamp.api.provider` | rwamp-api-providers |
+| `ssg.rwamp.api.publisher` | rwamp-api-publishers |
+| `ssg.rwamp.api.webservices` | rwamp-api-web-services |
+| `ssg.rwamp.demo` | rwamp-demos |
+
 ## Versioning
 
 | Project | Version |
@@ -144,7 +163,3 @@ Stateful management classes (`TestamentManager`, `VirtualSessionManager`, `Refle
 
 - [Module docs](../rwamp-feature-session/doc/ARCHITECTURE.md) (per-module)
 - [lego-flow Architecture](https://github.com/000ssg/lego-flow/blob/master/doc/ARCHITECTURE.md) (upstream)
-
----
-
-**Last Updated**: 2026-08-15

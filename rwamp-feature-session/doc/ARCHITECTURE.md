@@ -58,6 +58,22 @@ sequenceDiagram
 | `WampRouter.registerMetaProcedure()` | WampRouter | Register kill handlers |
 | `WampRouter.unregisterMetaProcedure()` | WampRouter | Clean unregistration |
 
----
+## Source Structure
 
-**Last Updated**: 2026-08-14
+```
+rwamp-feature-session/src/main/java/ssg/rwamp/feature/session/
+├── SessionMetaApi.java          — register/unregister kill procedures
+└── SessionTransportTracker.java — session→transport ConcurrentHashMap
+
+rwamp-feature-session/src/test/java/ssg/rwamp/feature/session/
+├── InMemoryTransport.java       — local copy of lego-flow's InMemoryTransport
+├── SessionMetaApiTest.java      — kill, killall, interrupt end-to-end
+└── SessionTransportTrackerTest.java — track/untrack/snapshot
+```
+
+## Design Notes
+
+- `SessionMetaApi` is a sealed utility class (private constructor)
+- Handlers capture the `SessionTransportTracker` reference via closure
+- `createKillHandler()`, `createKillAllHandler()`, `createInterruptHandler()` are package-private for testing
+- `extractCallerSession()` helper reads `_caller_session` from CALL options

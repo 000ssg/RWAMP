@@ -1,5 +1,10 @@
 # rwamp-feature-registration
 
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.1.0-SNAPSHOT](https://img.shields.io/badge/version-0.1.0-SNAPSHOT-orange)
+![Tests 31](https://img.shields.io/badge/tests-31-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Pattern-based procedure registration for WAMP.
 
 ## Overview
@@ -55,5 +60,5 @@ interceptor.intercept(new WampMessage.Register(2,
 
 ## Cross-references
 
-- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Code Overview](doc/CODE_OVERVIEW.md) | [Compliance](doc/COMPLIANCE.md)
+- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Compliance](doc/COMPLIANCE.md)
 - [Root Architecture](../doc/ARCHITECTURE.md) | [Root README](../README.md)

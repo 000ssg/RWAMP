@@ -62,6 +62,20 @@ sequenceDiagram
 | `WampRouter.addSessionLeaveConsumer()` | WampRouter | Auto-publish on session close |
 | `WampRouter.getBroker()` | WampRouter | Get broker for publishing |
 
----
+## Source Structure
 
-**Last Updated**: 2026-08-14
+```
+rwamp-feature-testament/src/main/java/ssg/rwamp/feature/testament/
+├── TestamentApi.java       — register/unregister procedures, session leave hook
+└── TestamentManager.java   — per-session testament storage + publish
+
+rwamp-feature-testament/src/test/java/ssg/rwamp/feature/testament/
+├── InMemoryTransport.java  — local copy
+└── TestamentApiTest.java   — add, flush, auto-publish on close
+```
+
+## Design Notes
+
+- `TestamentManager.publishAll()` receives the `Broker` from the session leave callback
+- Testament records store topic, args, kwargs, scope, and publish options
+- `SCOPE_DESTROYED` constant: `"destroyed"`, `SCOPE_CLOSED` constant: `"closed"`
