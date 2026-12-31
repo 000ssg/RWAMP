@@ -90,21 +90,26 @@ subprojects {
 
 // ── JaCoCo Agent Configuration ─────────────────────────────────────
 // Gradle 9.x removed the built-in jacoco plugin.
-// Adds -javaagent to all test tasks so .exec files are generated during testing.
+// Adds -javaagent to test tasks ONLY with -PenableCoverage=true —
+// normal builds pay zero instrumentation cost.
+
+val enableCoverage = findProperty("enableCoverage")?.toString() == "true"
 
 val jacocoAgent = configurations.create("jacocoAgent") {
     isTransitive = false
 }
 dependencies.add(jacocoAgent.name, "org.jacoco:org.jacoco.agent:$jacocoAgentVersion:runtime")
 
-subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject ->
-    if (subproject.plugins.hasPlugin("java-library") || subproject.plugins.hasPlugin("java")) {
-        subproject.tasks.withType<Test> {
-            val agentJar = jacocoAgent.files.firstOrNull()
-            if (agentJar != null) {
-                val destFile = subproject.layout.buildDirectory.get().asFile
-                    .resolve("jacoco/test.exec")
-                jvmArgs("-javaagent:${agentJar.absolutePath}=includes=ssg.rwamp.**,output=file,destfile=${destFile}")
+if (enableCoverage) {
+    subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject ->
+        if (subproject.plugins.hasPlugin("java-library") || subproject.plugins.hasPlugin("java")) {
+            subproject.tasks.withType<Test> {
+                val agentJar = jacocoAgent.files.firstOrNull()
+                if (agentJar != null) {
+                    val destFile = subproject.layout.buildDirectory.get().asFile
+                        .resolve("jacoco/test.exec")
+                    jvmArgs("-javaagent:${agentJar.absolutePath}=includes=ssg.rwamp.**,output=file,destfile=${destFile}")
+                }
             }
         }
     }
@@ -112,7 +117,7 @@ subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject
 
 // ── JaCoCo Aggregate Report ──────────────────────────────────────
 // Produces HTML + XML reports from all subprojects' .exec files.
-// Run: ./gradlew clean test jacocoAggregateReport --no-daemon
+// Run: ./gradlew clean test -PenableCoverage=true jacocoAggregateReport --no-daemon
 
 tasks.register("jacocoAggregateReport", JacocoAggregateReportTask::class) {
     val execDirPaths = subprojects
@@ -131,50 +136,38 @@ tasks.register("jacocoAggregateReport", JacocoAggregateReportTask::class) {
     }
 }
 
-// ── JaCoCo Coverage Verification ──────────────────────────────────────
-// Per-subproject: 50% minimum. Aggregate: 80% minimum.
-// Run: ./gradlew jacocoTestCoverageVerification --no-daemon
+// ── Coverage Gate ────────────────────────────────────────────────────
+// Per-module LINE floors (80 % default, ratcheted baselines in
+// coverageFloors) + aggregate floor. A REAL gate: missing exec data
+// hard-fails; out-of-scope modules (demos) are excluded.
+// Run: ./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate
+// (--rerun-tasks: a cache-restored test task does not re-run the agent, so
+// no exec file would be written and the gate would hard-fail)
 
-subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject ->
-    if (subproject.plugins.hasPlugin("java-library") || subproject.plugins.hasPlugin("java")) {
-        subproject.tasks.register("jacocoTestCoverageVerification", JacocoCoverageVerificationTask::class.java) {
-            execFile = subproject.layout.buildDirectory.get().asFile.resolve("jacoco/test.exec")
-            classesDir = subproject.layout.buildDirectory.get().asFile.resolve("classes/java/main")
-            minCoverage = 0.50
-            dependsOn(subproject.tasks.named("test"))
-        }
-    }
-}
+val coverageFloors = mapOf<String, Double>(
+    // ratcheted baselines below the 80 % default — baseline run (2026-12-31)
+    // measured all 11 in-scope modules >= 80 %, so none are ratcheted; ledger:
+    // doc/plans/coverage/WIP_COVERAGE.md
+)
+val coverageAggregateFloor = 0.80
+val coverageOutOfScope = setOf("rwamp-demos")
 
-// Aggregate coverage verification across all modules
-tasks.register("jacocoAggregateVerification", JacocoAggregateVerificationTask::class) {
-    val execDirPaths = subprojects
-        .filter { !nonLibraryModules.contains(it.name) && (it.plugins.hasPlugin("java-library") || it.plugins.hasPlugin("java")) }
-        .map { it.layout.buildDirectory.get().asFile.resolve("jacoco").absolutePath }
-    val classDirPaths = subprojects
-        .filter { !nonLibraryModules.contains(it.name) && (it.plugins.hasPlugin("java-library") || it.plugins.hasPlugin("java")) }
-        .map { it.layout.buildDirectory.get().asFile.resolve("classes/java/main").absolutePath }
-    
-    setExecDirPaths(execDirPaths.toList())
-    setClassDirPaths(classDirPaths.toList())
-    minCoverage = 0.80
-    
-    subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject ->
-        if (subproject.plugins.hasPlugin("java-library") || subproject.plugins.hasPlugin("java")) {
-            dependsOn(subproject.tasks.named("test"))
-        }
+tasks.register("jacocoCoverageGate", JacocoCoverageGateTask::class) {
+    val inScope = subprojects
+        .filter { !coverageOutOfScope.contains(it.name) }
+        .filter { it.plugins.hasPlugin("java-library") || it.plugins.hasPlugin("java") }
+    setModules(inScope.map { sp ->
+        JacocoCoverageGateTask.ModuleEntry(
+            sp.name,
+            sp.layout.buildDirectory.get().asFile.resolve("jacoco/test.exec"),
+            sp.layout.buildDirectory.get().asFile.resolve("classes/java/main"),
+            coverageFloors[sp.name] ?: 0.80,
+        )
+    })
+    setAggregateFloor(coverageAggregateFloor)
+    inScope.forEach { sp ->
+        dependsOn(sp.tasks.named("test"))
     }
-}
-
-tasks.register("jacocoTestCoverageVerification") {
-    group = "verification"
-    description = "Verify JaCoCo coverage for all subprojects"
-    subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject ->
-        if (subproject.plugins.hasPlugin("java-library") || subproject.plugins.hasPlugin("java")) {
-            dependsOn(subproject.tasks.named("jacocoTestCoverageVerification"))
-        }
-    }
-    dependsOn(tasks.named("jacocoAggregateVerification"))
 }
 
 // ── Maven Publish ──

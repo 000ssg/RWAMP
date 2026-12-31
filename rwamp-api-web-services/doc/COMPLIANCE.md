@@ -42,13 +42,13 @@
 ./gradlew :rwamp-api-web-services:test
 
 # Verify coverage (min 50% per module)
-./gradlew :rwamp-api-web-services:jacocoTestCoverageVerification
+./gradlew :rwamp-api-web-services:test --rerun-tasks -PenableCoverage=true jacocoCoverageGate
 
 # Full build with Maven
 mvn -pl rwamp-api-web-services clean verify
 
 # Aggregate verification
-./gradlew jacocoAggregateVerification
+./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate --no-daemon
 ```
 
 ## Known Limitations

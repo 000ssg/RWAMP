@@ -37,7 +37,7 @@ cd /path/to/lego-flow && mvn install -DskipTests
 ```bash
 ./gradlew compileJava
 ./gradlew test
-./gradlew clean test jacocoAggregateVerification --no-daemon
+./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
 ```
 
 **Maven (secondary):**
@@ -192,7 +192,7 @@ discipline) is [doc/DOCUMENTATION_PRINCIPLES.md](doc/DOCUMENTATION_PRINCIPLES.md
   is in test scope and unavailable as a transitive dependency)
 - **Separate transport pairs** — when testing router interactions, use separate InMemoryTransport
   pairs for different sessions to avoid message cross-contamination
-- **JaCoCo coverage** — per-module LINE floor 50 % (buildSrc aggregate verification); target: aggregate 80 %+
+- **JaCoCo coverage** — see Coverage Policy (opt-in real gate, 80 % floors)
 
 ---
 

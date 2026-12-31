@@ -282,7 +282,14 @@ class ReroutingDealerBranchTest {
         var testThread = new Thread(() -> testDealer.handleCall(call, pair[0], 100));
         testThread.start();
 
-        Thread.sleep(200);
+        // Poll for the timeout error instead of a fixed sleep: the sleep is only a
+        // LOWER bound (it must outlast the 100 ms call timeout), and under CI load
+        // a 200 ms sleep can end before the timeout fires — the interrupt would
+        // then take a different error path and the branch would flip.
+        long deadline = System.currentTimeMillis() + 5000;
+        while (pair[1].peek() == null && System.currentTimeMillis() < deadline) {
+            Thread.sleep(10);
+        }
         testThread.interrupt();
         testThread.join(5000);
 

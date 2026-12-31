@@ -208,3 +208,31 @@ doc/ARCHITECTURE.md.
 - rwamp-feature-statistics/doc/REQUIREMENTS.md — Hello 3-arg fix
 - rwamp-feature-virtual/doc/REQUIREMENTS.md — unused dep removed
 - rwamp-demos/doc/REQUIREMENTS.md — build file cleanup
+
+---
+
+## Commit: unify_0_2_0 Phase 3 — coverage policy (2026-12-31)
+
+### Changes
+- New REAL coverage gate: buildSrc `JacocoCoverageGateTask` (per-module LINE
+  floor + 80 % aggregate floor; missing/empty exec hard-fails; 0/0 skipped);
+  replaces the legacy hardcoded 50 % per-module + 80 % aggregate buildSrc
+  verification (both task classes retired, aggregate REPORT task kept)
+- JaCoCo agent now attaches ONLY with `-PenableCoverage=true` (was
+  unconditional) — normal builds pay zero instrumentation cost
+- Baseline measured (fresh clean run, JDK 25, JaCoCo 0.8.14): all 11 in-scope
+  modules ≥ 80 % (aggregate 91.58 %) — no ratcheted baselines needed; every
+  module rides the 80 % default; ledger: doc/plans/coverage/WIP_COVERAGE.md
+  (baseline table, gate contract, floor history, pin register)
+- `rwamp-demos` out of coverage scope (no tests; excluded from agent, gate,
+  and publishing)
+- pin: `ReroutingDealerBranchTest.rerouteCall_interrupted_sendsTimeoutError`
+  fixed sleep(200) → deadline poll (see rerouting entry); the other sleep site
+  audited pin-free
+- Coverage Policy section added to AGENTS.md; README coverage table (volatile
+  per-run data) replaced by gate + ledger pointer; ci.yml coverage job now
+  runs the new gate (full label-policy re-shape lands in the CI phase);
+  api-web-services COMPLIANCE test refs updated
+
+### REFERENCES
+- rwamp-feature-rerouting/doc/REQUIREMENTS.md — timeout-branch pin

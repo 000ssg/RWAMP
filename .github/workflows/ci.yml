@@ -148,7 +148,7 @@ jobs:
 
   # ──────────────────────────────────────────────
   # 2. Coverage Gate — Gradle (HTML + XML JaCoCo reports)
-  #    Verifies per-module (50%) and aggregate (80%) line coverage.
+  #    Verifies per-module LINE floors (80% default) + aggregate floor (80%).
   #    Can be skipped by adding 'skip-coverage' label on PR.
   # ──────────────────────────────────────────────
   coverage-gate:
@@ -192,7 +192,7 @@ jobs:
           mvn install -DskipTests -pl messaging/wamp -am
 
       - name: Verify coverage
-        run: ./gradlew jacocoTestCoverageVerification jacocoAggregateReport --no-daemon --rerun-tasks
+        run: ./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
         env:
           CI: true
 

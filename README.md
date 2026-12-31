@@ -272,32 +272,17 @@ GitHub Packages (with `GITHUB_ACTOR`/`GITHUB_TOKEN`).
 
 ### Code Coverage
 
-JaCoCo 0.8.14 agent is wired into all test tasks. Run coverage verification:
+JaCoCo 0.8.14 agent attaches only with `-PenableCoverage=true` (normal builds pay zero
+instrumentation cost). Coverage gate:
 
 ```bash
-./gradlew clean test jacocoAggregateVerification --no-daemon
+./gradlew clean test --rerun-tasks -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
 ```
 
-Coverage thresholds:
-- **Aggregate**: 80% minimum (actual: 91%)
-- **Per-module**: 50% minimum
-
-Coverage by module:
-
-| Module | Line Coverage |
-|--------|--------------|
-| session | 91% |
-| statistics | 94% |
-| testament | 92% |
-| virtual | 94% |
-| reflection | 87% |
-| rest | 81% |
-| rerouting | 96% |
-| registration | 93% |
-| api-providers | 96% |
-| api-publishers | 91% |
-| api-web-services | 88% |
-| **Aggregate** | **92%** |
+Coverage thresholds: per-module LINE floor 80% (ratcheted baselines in the root
+`build.gradle.kts` `coverageFloors`) + aggregate floor 80%. `rwamp-demos` is out of
+coverage scope. The measurement ledger (baseline table, floor history, pin register)
+lives in [doc/plans/coverage/WIP_COVERAGE.md](doc/plans/coverage/WIP_COVERAGE.md).
 
 ---
 

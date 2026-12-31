@@ -49,17 +49,32 @@ Status legend: ⬜ open · 🟦 in progress · ✅ done · ⛔ blocked
 - [x] lego-flow-wamp 0.2.0-SNAPSHOT resolution verified — mavenLocal; the 2026-12-21 build's `WampMessage.Hello(realm, details, roles)` broke one call site (StatisticsTransportTest) — fixed
 - [x] commit + REQUIREMENTS entry (root + statistics + virtual + demos)
 
-### Phase 3 — Coverage policy
-- [ ] `coverageFloors` + `jacocoCoverageGate` (80 % default, ratcheted baselines, demos out of scope)
-- [ ] 50 % buildSrc floor retired (aggregate-report task kept)
-- [ ] baseline measured (fresh run) → table below
-- [ ] pin tests for timing-flipping branches (router/session lifecycle)
-- [ ] commit + REQUIREMENTS entry
+### Phase 3 — Coverage policy (closed 2026-12-31)
+- [x] `coverageFloors` + `jacocoCoverageGate` (80 % default, ratcheted baselines, demos out of scope) — new buildSrc `JacocoCoverageGateTask`; missing/empty exec hard-fails; 0/0 skipped
+- [x] 50 % buildSrc floor retired (both legacy verification task classes deleted; aggregate-report task kept)
+- [x] baseline measured (fresh run) → table below + ledger doc/plans/coverage/WIP_COVERAGE.md
+- [x] JaCoCo agent opt-in (`-PenableCoverage=true`); AGENTS.md Coverage Policy section; README volatile table → ledger pointer; ci.yml coverage job runs the new gate
+- [x] pin tests: 2 `Thread.sleep` sites found repo-wide (both rerouting) — 1 pinned (timeout-branch flip risk), 1 audited pin-free
+- [x] commit + REQUIREMENTS entry (root + rerouting)
 
-Baseline table (fill in Phase 3):
+Baseline table (measured 2026-12-31, JDK 25, JaCoCo 0.8.14 — full ledger: doc/plans/coverage/WIP_COVERAGE.md):
 
 | module | line % | floor |
 |--------|--------|-------|
+| rwamp-api-providers | 96.35 | 80 (default) |
+| rwamp-api-publishers | 91.18 | 80 (default) |
+| rwamp-api-web-services | 87.88 | 80 (default) |
+| rwamp-feature-reflection | 86.36 | 80 (default) |
+| rwamp-feature-registration | 92.89 | 80 (default) |
+| rwamp-feature-rerouting | 95.51 | 80 (default) |
+| rwamp-feature-session | 89.19 | 80 (default) |
+| rwamp-feature-statistics | 95.45 | 80 (default) |
+| rwamp-feature-testament | 93.55 | 80 (default) |
+| rwamp-feature-virtual | 93.33 | 80 (default) |
+| rwamp-rest | 81.08 | 80 (default — thin headroom; raise-up priority) |
+| **aggregate (11 in-scope modules)** | **91.58** | **80** |
+
+All 11 modules ≥ 80 % — no ratcheted baselines needed.
 
 ### Phase 4 — Testing
 - [ ] fresh full suite: Maven + Gradle
