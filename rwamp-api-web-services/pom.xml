@@ -6,7 +6,7 @@
     <parent>
         <groupId>ssg</groupId>
         <artifactId>rwamp</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.2.0-SNAPSHOT</version>
     </parent>
     <artifactId>rwamp-api-web-services</artifactId>
     <name>RWAMP — Web Services API Provider (dynamic annotation scanning)</name>
@@ -16,7 +16,7 @@
         The provider gracefully degrades when annotation libraries are absent from the classpath.
     </description>
     <dependencies>
-        <dependency><groupId>ssg</groupId><artifactId>rwamp-api-providers</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>ssg</groupId><artifactId>rwamp-api-providers</artifactId></dependency>
         <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId></dependency>
         <dependency>
             <groupId>jakarta.ws.rs</groupId>

@@ -60,6 +60,27 @@ Registers `wamp.registration.list` and `wamp.registration.revoke` meta procedure
 |-----------|---------------|---------|
 | `WampRouter.registerMetaProcedure()` | WampRouter | Register revocation procedure |
 
----
+## Source Structure
 
-**Last Updated**: 2026-08-14
+```
+rwamp-feature-registration/src/main/java/ssg/rwamp/feature/registration/
+├── PatternMatcher.java          — exact/prefix/wildcard matching utility
+├── PatternRegistry.java         — pattern storage with transport refs
+├── RegistrationHandler.java     — process REGISTER/UNREGISTER messages
+├── RegistrationInterceptor.java — message filter before router
+└── RegistrationMetaApi.java     — list and revoke meta procedures
+
+rwamp-feature-registration/src/test/java/ssg/rwamp/feature/registration/
+├── InMemoryTransport.java       — local copy
+├── PatternMatcherTest.java      — matching logic tests
+├── RegistrationHandlerTest.java — register/unregister message handling
+├── RegistrationInterceptorTest.java — end-to-end interception
+└── RegistrationMetaApiTest.java — meta procedure handling
+```
+
+## Design Notes
+
+- `wildcardMatch()` splits by `.`, requires equal segment count, `*` matches any segment
+- `RegistrationInterceptor` tracks invocations via `ConcurrentHashMap<invocationId, callerInfo>`
+- `routeYield()` and `routeCalleeError()` handle the return path from callee
+- `InvocationInfo` record holds caller transport and original call request ID

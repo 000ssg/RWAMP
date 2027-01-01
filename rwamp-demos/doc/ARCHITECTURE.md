@@ -35,8 +35,7 @@ rwamp-demos/
 ├── README.md
 └── doc/
     ├── ARCHITECTURE.md (this file)
-    ├── REQUIREMENTS.md
-    └── CODE_OVERVIEW.md
+    └── REQUIREMENTS.md
 ```
 
 ## Key Abstractions
@@ -91,3 +90,11 @@ Through transitive dependencies, all demos have access to lego-flow's WAMP core.
 ## Thread Safety
 
 All demos run single-threaded. RWAMP features are thread-safe but demos don't exercise concurrency. For production scenarios, use virtual threads or executors as demonstrated in lego-flow's WebSocket demos.
+
+## Design Notes
+
+1. **No external dependencies beyond RWAMP modules** — demos only use `ssg:lego-flow-wamp` (transitive) and `slf4j-api`
+2. **InMemoryTransport is local** — lego-flow's version is in test scope and unavailable as transitive dependency
+3. **All demos are synchronous** — no threading, no async execution (in-memory transport is blocking)
+4. **Each demo is a stateless singleton** — create new instance, call `run()`, get result
+5. **Record return types** — each demo returns a typed result for structured access

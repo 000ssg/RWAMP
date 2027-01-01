@@ -43,6 +43,21 @@ Contains the forwarding logic that resolves the target realm and dispatches the 
 | `RealmManager.getRealm()` | RealmManager | Look up target realm |
 | `Realm.getDealer()` | Realm | Access target Dealer |
 
----
+## Source Structure
 
-**Last Updated**: 2026-08-14
+```
+rwamp-feature-rerouting/src/main/java/ssg/rwamp/feature/rerouting/
+├── ReroutingApi.java    — register/unregister reroute meta procedure
+└── ReroutingDealer.java — forwarding logic with RealmManager lookup
+
+rwamp-feature-rerouting/src/test/java/ssg/rwamp/feature/rerouting/
+├── InMemoryTransport.java       — local copy
+├── CallReroutingTest.java       — end-to-end cross-realm calls
+└── ReroutingDealerTest.java     — Dealer forwarding logic
+```
+
+## Design Notes
+
+- `extractRerouteOption()` reads the `reroute` key from CALL options
+- Returns `{error: "..."}` map for error cases (missing realm, missing procedure)
+- `ReroutingDealer` uses `RealmManager` to resolve realms at call time

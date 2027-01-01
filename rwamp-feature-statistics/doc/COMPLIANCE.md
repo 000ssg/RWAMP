@@ -8,7 +8,3 @@
 
 - Returns per-realm counters in a structure compatible with WAMP tooling
 - Supports optional `realm` filter via kwargs
-
----
-
-**Last Updated**: 2026-08-14

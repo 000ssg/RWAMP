@@ -9,7 +9,3 @@ Cross-realm routing is not part of the WAMP core specification — it is an exte
 - Uses `wamp.reroute.call` as the meta procedure URI
 - Reroute option structure: `{realm: string, procedure: string}`
 - Error responses use `{error: string}` for compatibility with WAMP error format
-
----
-
-**Last Updated**: 2026-08-14

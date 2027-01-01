@@ -1,5 +1,10 @@
 # rwamp-api-web-services
 
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 56](https://img.shields.io/badge/tests-56-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Dynamic web-service annotation scanning for RWAMP — xLib-inspired weak dependency pattern.
 
 ## Overview

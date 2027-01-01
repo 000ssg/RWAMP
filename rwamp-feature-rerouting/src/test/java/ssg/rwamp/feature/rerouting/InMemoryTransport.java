@@ -45,6 +45,10 @@ class InMemoryTransport implements WampTransport {
         return receiveQueue.poll();
     }
 
+    WampMessage peek() {
+        return receiveQueue.peek();
+    }
+
     @Override
     public void close() {}
 

@@ -1,5 +1,10 @@
 # rwamp-feature-virtual
 
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 6](https://img.shields.io/badge/tests-6-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Virtual session management for WAMP.
 
 ## Overview
@@ -28,5 +33,5 @@ VirtualSessionApi.register(router, realm, manager);
 
 ## Cross-references
 
-- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Code Overview](doc/CODE_OVERVIEW.md) | [Compliance](doc/COMPLIANCE.md)
+- [Architecture](doc/ARCHITECTURE.md) | [Requirements](doc/REQUIREMENTS.md) | [Compliance](doc/COMPLIANCE.md)
 - [Root Architecture](../doc/ARCHITECTURE.md) | [Root README](../README.md)

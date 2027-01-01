@@ -16,7 +16,3 @@ Reflection procedures are part of WAMP's optional introspection features, docume
 | `wamp.reflection.type.describe` | Reflection | ✅ Implemented |
 | `wamp.reflection.error.list` | Reflection | ✅ Implemented |
 | `wamp.reflect.define` | Reflection | ✅ Implemented |
-
----
-
-**Last Updated**: 2026-08-14

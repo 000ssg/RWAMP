@@ -41,14 +41,11 @@
 # Run tests
 ./gradlew :rwamp-api-web-services:test
 
-# Verify coverage (min 50% per module)
-./gradlew :rwamp-api-web-services:jacocoTestCoverageVerification
+# Verify coverage (per-module LINE floor 80% + aggregate floor)
+./gradlew test -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
 
 # Full build with Maven
 mvn -pl rwamp-api-web-services clean verify
-
-# Aggregate verification
-./gradlew jacocoAggregateVerification
 ```
 
 ## Known Limitations
@@ -56,7 +53,3 @@ mvn -pl rwamp-api-web-services clean verify
 1. **Thread safety**: `AnnotationScanner` cache is not thread-safe. For concurrent use, create one scanner per thread or use external synchronization.
 2. **Logging**: Uses `java.util.logging` instead of SLF4J — matches xLib convention but inconsistent with RWAMP.
 3. **Generic type erasure**: Complex generic types (e.g. `Map<String, List<User>>`) are flattened to raw types in `ApiDataType`.
-
----
-
-**Last Updated**: 2026-08-15

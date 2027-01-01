@@ -86,6 +86,39 @@ These are supplementary to the core `ApiOperation`/`ApiParameter` model from `rw
 | Parameter source inference | Extend `inferParameterSource()` for custom annotation patterns |
 | Access annotations | Add role-based access control extraction |
 
----
+## Source Files
 
-**Last Updated**: 2026-08-15
+### Main Sources (`src/main/java`)
+
+| File | Purpose |
+|---|---|
+| `AnnotationScanner.java` | Dynamic annotation class loading, value extraction, caching |
+| `GenericAnnotationApiProvider.java` | Generic provider: configurable annotation names, scanning, model building |
+| `JaxRsApiProvider.java` | JAX-RS-specific provider with namespace auto-detection |
+| `WsMethod.java` | Web-service method model (path, HTTP method, media types) |
+| `WsParameter.java` | Web-service parameter model (source: PATH, QUERY, HEADER, etc.) |
+
+### Test Sources (`src/test/java`)
+
+| File | Purpose |
+|---|---|
+| `AnnotationScannerTest.java` | loading, matching, value extraction, caching |
+| `GenericAnnotationApiProviderTest.java` | operability, scanning, parameter extraction, edge cases |
+| `JaxRsApiProviderTest.java` | namespace detection, delegation, graceful degradation |
+| `WsModelTest.java` | WsMethod/WsParameter construction, equality |
+| `TestResource.java` | Sample annotated resource (simulates JAX-RS) |
+| `TestOrderResource.java` | Second sample resource for multi-resource testing |
+| `NoAnnotationResource.java` | Unannotated class for negative testing |
+| `annotations/*.java` | 7 test annotation definitions (TestPath, TestGet, etc.) |
+
+## Class Relationships
+
+```
+AnnotationScanner
+    ↑ uses
+GenericAnnotationApiProvider implements ApiProvider
+    ↑ delegates
+JaxRsApiProvider implements ApiProvider
+    ↑ uses
+WsMethod, WsParameter (model)
+```

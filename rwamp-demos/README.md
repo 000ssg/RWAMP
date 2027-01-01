@@ -1,5 +1,9 @@
 # RWAMP Demos
 
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 Comprehensive demonstration of RWAMP features and WAMP v2 usage patterns. Each demo is self-contained, uses in-memory transports for deterministic execution, and includes detailed documentation of the scenario, trade-offs, and resource implications.
 
 ## Quick Start
@@ -362,5 +366,4 @@ java -cp <classpath> ssg.rwamp.demo.simple.SimpleRpcDemo
 - [RWAMP Root README](../README.md)
 - [Architecture](doc/ARCHITECTURE.md)
 - [Requirements](doc/REQUIREMENTS.md)
-- [Code Overview](doc/CODE_OVERVIEW.md)
 - [lego-flow WAMP demos](https://github.com/000ssg/lego-flow/tree/main/demos) (upstream reference)

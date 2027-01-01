@@ -3,9 +3,9 @@
 [![Java](https://img.shields.io/badge/Java-25%2B-orange.svg)](https://www.oracle.com/java/)
 [![Gradle](https://img.shields.io/badge/Gradle-9.x-green.svg)](https://gradle.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-270-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-286-brightgreen.svg)]()
 [![Coverage](https://img.shields.io/badge/Coverage-92%25-brightgreen.svg)]()
-[![Version](https://img.shields.io/badge/Version-0.1.0-SNAPSHOT-blue.svg)]()
+[![Version](https://img.shields.io/badge/Version-0.2.0-SNAPSHOT-blue.svg)]()
 
 Production-grade WAMP v2 extension built on **lego-flow's WAMP implementation**.
 
@@ -120,14 +120,15 @@ graph TD
 | `rwamp-feature-testament` | `ssg.rwamp.feature.testament` | Testament scheduling | 6 | 92% |
 | `rwamp-feature-virtual` | `ssg.rwamp.feature.virtual` | Virtual session manager | 6 | 94% |
 | `rwamp-feature-reflection` | `ssg.rwamp.feature.reflection` | Introspection API | 12 | 87% |
-| `rwamp-rest` | `ssg.rwamp.rest` | REST over WAMP bridge | 10 | 80% |
+| `rwamp-rest` | `ssg.rwamp.rest` | REST over WAMP bridge | 16 | 99% |
 | `rwamp-feature-rerouting` | `ssg.rwamp.feature.rerouting` | Cross-realm forwarding | 30 | 95% |
 | `rwamp-feature-registration` | `ssg.rwamp.feature.registration` | Pattern registration & revocation | 31 | 93% |
 | `rwamp-api-providers` | `ssg.rwamp.api.provider` | Reflection-based API discovery | 51 | 96% |
 | `rwamp-api-publishers` | `ssg.rwamp.api.publisher` | Multi-format API publishing | 54 | 91% |
 | `rwamp-api-web-services` | `ssg.rwamp.api.webservices` | JAX-RS annotation scanning (weak dep) | 56 | 88% |
 | `rwamp-demos` | `ssg.rwamp.demo` | Usage examples & scenarios | n/a | n/a |
-| **Total** | | | **270** | **92%** |
+| `rwamp-interop-tests` | `ssg.rwamp.interop` | WAMP v2 interop (in-process + 2× crossbar) — opt-in | 14 (opt-in) | n/a |
+| **Total** | | | **280** | **92%** |
 
 ---
 
@@ -272,32 +273,21 @@ GitHub Packages (with `GITHUB_ACTOR`/`GITHUB_TOKEN`).
 
 ### Code Coverage
 
-JaCoCo 0.8.14 agent is wired into all test tasks. Run coverage verification:
+JaCoCo 0.8.14 agent attaches only with `-PenableCoverage=true` (normal builds pay zero
+instrumentation cost). Coverage gate:
 
 ```bash
-./gradlew clean test jacocoAggregateVerification --no-daemon
+./gradlew test -PenableCoverage=true jacocoCoverageGate jacocoAggregateReport --no-daemon
 ```
 
-Coverage thresholds:
-- **Aggregate**: 80% minimum (actual: 91%)
-- **Per-module**: 50% minimum
+(Test tasks are never restored from the build cache — `outputs.cacheIf { false }` —
+so the suite always runs live with the agent; no `clean`/`--rerun-tasks` needed.)
 
-Coverage by module:
-
-| Module | Line Coverage |
-|--------|--------------|
-| session | 91% |
-| statistics | 94% |
-| testament | 92% |
-| virtual | 94% |
-| reflection | 87% |
-| rest | 81% |
-| rerouting | 96% |
-| registration | 93% |
-| api-providers | 96% |
-| api-publishers | 91% |
-| api-web-services | 88% |
-| **Aggregate** | **92%** |
+Coverage thresholds: per-module LINE floor 80% (ratcheted baselines in the root
+`build.gradle.kts` `coverageFloors`) + aggregate floor 80%. `rwamp-demos` and
+`rwamp-interop-tests` are out of coverage scope. The measurement ledger (baseline
+table, floor history, pin register) lives in
+[doc/plans/coverage/WIP_COVERAGE.md](doc/plans/coverage/WIP_COVERAGE.md).
 
 ---
 
@@ -305,26 +295,25 @@ Coverage by module:
 ## Documentation
 
 ### Root Documentation
-- [Code Overview](doc/CODE_OVERVIEW.md) — source structure and per-module summaries
 - [Architecture](doc/ARCHITECTURE.md) — architectural decisions and design patterns
 - [Requirements](doc/REQUIREMENTS.md) — requirements evolution and commit history
 
 ### Per-Module Documentation
 
-| Module | README | Architecture | Requirements | Code Overview | Compliance |
-|--------|--------|-------------|--------------|---------------|------------|
-| [session](rwamp-feature-session/) | [README](rwamp-feature-session/README.md) | [Architecture](rwamp-feature-session/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-session/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-session/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-session/doc/COMPLIANCE.md) |
-| [statistics](rwamp-feature-statistics/) | [README](rwamp-feature-statistics/README.md) | [Architecture](rwamp-feature-statistics/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-statistics/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-statistics/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-statistics/doc/COMPLIANCE.md) |
-| [testament](rwamp-feature-testament/) | [README](rwamp-feature-testament/README.md) | [Architecture](rwamp-feature-testament/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-testament/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-testament/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-testament/doc/COMPLIANCE.md) |
-| [virtual](rwamp-feature-virtual/) | [README](rwamp-feature-virtual/README.md) | [Architecture](rwamp-feature-virtual/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-virtual/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-virtual/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-virtual/doc/COMPLIANCE.md) |
-| [reflection](rwamp-feature-reflection/) | [README](rwamp-feature-reflection/README.md) | [Architecture](rwamp-feature-reflection/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-reflection/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-reflection/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-reflection/doc/COMPLIANCE.md) |
-| [rest](rwamp-rest/) | [README](rwamp-rest/README.md) | [Architecture](rwamp-rest/doc/ARCHITECTURE.md) | [Requirements](rwamp-rest/doc/REQUIREMENTS.md) | [Code Overview](rwamp-rest/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-rest/doc/COMPLIANCE.md) |
-| [rerouting](rwamp-feature-rerouting/) | [README](rwamp-feature-rerouting/README.md) | [Architecture](rwamp-feature-rerouting/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-rerouting/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-rerouting/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-rerouting/doc/COMPLIANCE.md) |
-| [registration](rwamp-feature-registration/) | [README](rwamp-feature-registration/README.md) | [Architecture](rwamp-feature-registration/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-registration/doc/REQUIREMENTS.md) | [Code Overview](rwamp-feature-registration/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-feature-registration/doc/COMPLIANCE.md) |
-| [api-providers](rwamp-api-providers/) | [README](rwamp-api-providers/README.md) | [Architecture](rwamp-api-providers/doc/ARCHITECTURE.md) | [Requirements](rwamp-api-providers/doc/REQUIREMENTS.md) | [Code Overview](rwamp-api-providers/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-api-providers/doc/COMPLIANCE.md) |
-| [api-publishers](rwamp-api-publishers/) | [README](rwamp-api-publishers/README.md) | [Architecture](rwamp-api-publishers/doc/ARCHITECTURE.md) | [Requirements](rwamp-api-publishers/doc/REQUIREMENTS.md) | [Code Overview](rwamp-api-publishers/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-api-publishers/doc/COMPLIANCE.md) |
-| [api-web-services](rwamp-api-web-services/) | [README](rwamp-api-web-services/README.md) | [Architecture](rwamp-api-web-services/doc/ARCHITECTURE.md) | [Requirements](rwamp-api-web-services/doc/REQUIREMENTS.md) | [Code Overview](rwamp-api-web-services/doc/CODE_OVERVIEW.md) | [Compliance](rwamp-api-web-services/doc/COMPLIANCE.md) |
-| [demos](rwamp-demos/) | [README](rwamp-demos/README.md) | [Architecture](rwamp-demos/doc/ARCHITECTURE.md) | [Requirements](rwamp-demos/doc/REQUIREMENTS.md) | [Code Overview](rwamp-demos/doc/CODE_OVERVIEW.md) | n/a |
+| Module | README | Architecture | Requirements | Compliance |
+|--------|--------|-------------|--------------|------------|
+| [session](rwamp-feature-session/) | [README](rwamp-feature-session/README.md) | [Architecture](rwamp-feature-session/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-session/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-session/doc/COMPLIANCE.md) |
+| [statistics](rwamp-feature-statistics/) | [README](rwamp-feature-statistics/README.md) | [Architecture](rwamp-feature-statistics/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-statistics/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-statistics/doc/COMPLIANCE.md) |
+| [testament](rwamp-feature-testament/) | [README](rwamp-feature-testament/README.md) | [Architecture](rwamp-feature-testament/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-testament/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-testament/doc/COMPLIANCE.md) |
+| [virtual](rwamp-feature-virtual/) | [README](rwamp-feature-virtual/README.md) | [Architecture](rwamp-feature-virtual/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-virtual/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-virtual/doc/COMPLIANCE.md) |
+| [reflection](rwamp-feature-reflection/) | [README](rwamp-feature-reflection/README.md) | [Architecture](rwamp-feature-reflection/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-reflection/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-reflection/doc/COMPLIANCE.md) |
+| [rest](rwamp-rest/) | [README](rwamp-rest/README.md) | [Architecture](rwamp-rest/doc/ARCHITECTURE.md) | [Requirements](rwamp-rest/doc/REQUIREMENTS.md) | [Compliance](rwamp-rest/doc/COMPLIANCE.md) |
+| [rerouting](rwamp-feature-rerouting/) | [README](rwamp-feature-rerouting/README.md) | [Architecture](rwamp-feature-rerouting/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-rerouting/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-rerouting/doc/COMPLIANCE.md) |
+| [registration](rwamp-feature-registration/) | [README](rwamp-feature-registration/README.md) | [Architecture](rwamp-feature-registration/doc/ARCHITECTURE.md) | [Requirements](rwamp-feature-registration/doc/REQUIREMENTS.md) | [Compliance](rwamp-feature-registration/doc/COMPLIANCE.md) |
+| [api-providers](rwamp-api-providers/) | [README](rwamp-api-providers/README.md) | [Architecture](rwamp-api-providers/doc/ARCHITECTURE.md) | [Requirements](rwamp-api-providers/doc/REQUIREMENTS.md) | n/a |
+| [api-publishers](rwamp-api-publishers/) | [README](rwamp-api-publishers/README.md) | [Architecture](rwamp-api-publishers/doc/ARCHITECTURE.md) | [Requirements](rwamp-api-publishers/doc/REQUIREMENTS.md) | [Compliance](rwamp-api-publishers/doc/COMPLIANCE.md) |
+| [api-web-services](rwamp-api-web-services/) | [README](rwamp-api-web-services/README.md) | [Architecture](rwamp-api-web-services/doc/ARCHITECTURE.md) | [Requirements](rwamp-api-web-services/doc/REQUIREMENTS.md) | [Compliance](rwamp-api-web-services/doc/COMPLIANCE.md) |
+| [demos](rwamp-demos/) | [README](rwamp-demos/README.md) | [Architecture](rwamp-demos/doc/ARCHITECTURE.md) | [Requirements](rwamp-demos/doc/REQUIREMENTS.md) | n/a |
 
 ---
 

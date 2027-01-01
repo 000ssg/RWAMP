@@ -51,6 +51,23 @@ Records modeling HTTP requests and responses:
 | `ReflectionRegistry` | rwamp-feature-reflection | Procedure discovery |
 | `WampRouter.route()` | lego-flow | Execute WAMP calls |
 
----
+## Source Structure
 
-**Last Updated**: 2026-08-14
+```
+rwamp-rest/src/main/java/ssg/rwamp/rest/
+├── RestRequest.java        — record: method, path, params, body
+├── RestResponse.java       — record: statusCode, body; factory methods
+└── RestWampBridge.java     — HTTP-to-WAMP bridge
+
+rwamp-rest/src/test/java/ssg/rwamp/rest/
+├── InMemoryTransport.java  — local copy
+└── RestWampBridgeTest.java — end-to-end REST→WAMP flows
+```
+
+## Design Notes
+
+- `resolveProcedure()` strips leading slash, replaces `/` with `.`
+- `getOrCreateVirtualSession()` uses `computeIfAbsent` for thread-safe reuse
+- `ResultTransport` (inner class) captures the first message sent to it
+- `RestResponse.ok()`, `.notFound()`, `.serverError()` — factory methods
+- `publish()` method supports topic publishing in addition to procedure calls

@@ -12,5 +12,6 @@ include(
     "rwamp-api-providers",
     "rwamp-api-publishers",
     "rwamp-api-web-services",
-    "rwamp-demos"
+    "rwamp-demos",
+    "rwamp-interop-tests"
 )
