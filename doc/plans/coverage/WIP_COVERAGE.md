@@ -27,6 +27,22 @@ raise-up work ratchets both coverage and floors toward the target.
 All 11 in-scope modules measure ≥ 80 % — no ratcheted baselines were needed;
 every module rides the 80 % default.
 
+## Re-measurement (raise-up, 2027-01-01)
+
+rwamp-rest was the only flagged module (81.08 %, thin 1.08 pt headroom —
+"raise-up priority" in the baseline table). 6 branch-gap tests added to
+`RestWampBridgeTest`: the empty-Result-args → 404 branch, the
+`WampMessage.Error` → 500 branch (incl. `RestResponse.serverError`), the
+unmapped-path publish → 404 branch, the List/scalar `buildArgs` body
+branches (incl. null element → `""`), and the private `ResultTransport`
+plumbing (`receive`/`close`/`isOpen`/`captured` — reached by name, the class
+is bridge-internal). Measured 81.08 % → 98.65 %; floor ratcheted to 95 %
+(next lower 5 % step; the owner target "95 % where feasible" is met). The
+single remaining missed line is the defensive fallback in `handle()`
+(response neither `Result` nor `Error` — unreachable through the public
+API: `WampRouter.route()` always sends one of the two for a `Call`).
+Aggregate re-measured over the full in-scope set on the next gate run.
+
 ## Gate contract
 
 - The JaCoCo agent attaches ONLY with `-PenableCoverage=true` — normal builds
@@ -53,6 +69,7 @@ every module rides the 80 % default.
 | Date | Change | Reason |
 |------|--------|--------|
 | 2026-12-31 | Baseline: all 11 modules ≥ 80 % (aggregate 91.58 %); no ratcheted floors; aggregate floor 80 % | First real gate (unify_0_2_0 Phase 3); retires the legacy hardcoded 50 % per-module / 80 % aggregate buildSrc verification |
+| 2027-01-01 | rwamp-rest 81.08 % → 98.65 %; floor 80 % (default) → 95 %; aggregate re-measured | Raise-up of the thin-headroom module (6 branch-gap tests; see re-measurement section) |
 
 ## Pin register
 

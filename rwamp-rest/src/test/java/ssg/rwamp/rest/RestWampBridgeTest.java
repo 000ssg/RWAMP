@@ -10,8 +10,11 @@ import ssg.rwamp.feature.session.SessionTransportTracker;
 import ssg.rwamp.feature.virtual.VirtualSessionApi;
 import ssg.rwamp.feature.virtual.VirtualSessionManager;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+
+import ssg.legoflow.wamp.core.transport.WampTransport;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -177,5 +180,91 @@ class RestWampBridgeTest {
         var response = bridge.handle(request);
 
         assertThat(response.statusCode()).isEqualTo(200);
+    }
+
+    // ── Response-branch coverage ──
+
+    @Test
+    void call_emptyResultArgs_returns404() {
+        // A Result with no args maps to 404 (no usable result)
+        router.registerMetaProcedure("com.example.empty",
+                (call, transport) -> List.of());
+
+        var request = new RestRequest("GET", "/com/example/empty",
+                null, Map.of("authid", "u1"), null);
+
+        var response = bridge.handle(request);
+
+        assertThat(response.statusCode()).isEqualTo(404);
+        var body = (Map<String, Object>) response.body();
+        assertThat(body).containsEntry("error", "no_such_procedure: com.example.empty");
+    }
+
+    @Test
+    void call_unregisteredProcedure_returnsServerError() {
+        // The dealer answers no_such_procedure — the bridge maps any
+        // WampMessage.Error to a 500
+        var request = new RestRequest("GET", "/com/example/missing",
+                null, Map.of("authid", "u1"), null);
+
+        var response = bridge.handle(request);
+
+        assertThat(response.statusCode()).isEqualTo(500);
+        var body = (Map<String, Object>) response.body();
+        assertThat(body).containsEntry("error", "wamp.error.no_such_procedure");
+    }
+
+    @Test
+    void publish_unmappedPath_returns404() {
+        var request = new RestRequest("POST", "",
+                null, Map.of("authid", "u1"), null);
+
+        var response = bridge.publish(request);
+
+        assertThat(response.statusCode()).isEqualTo(404);
+        var body = (Map<String, Object>) response.body();
+        assertThat(body.get("error").toString()).startsWith("no topic mapped");
+    }
+
+    @Test
+    void call_listBody_elementsConvertedToStrings() {
+        // A List body contributes one arg per element; nulls become ""
+        var request = new RestRequest("POST", "/com/example/concat",
+                null, Map.of("authid", "u1"), Arrays.asList("ab", null));
+
+        var response = bridge.handle(request);
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat((List<Object>) response.body()).containsExactly("ab");
+    }
+
+    @Test
+    void call_scalarBody_convertedToString() {
+        // A non-List body contributes a single arg
+        var request = new RestRequest("GET", "/com/example/greet",
+                null, Map.of("authid", "u1"), "Cy");
+
+        var response = bridge.handle(request);
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat((List<Object>) response.body()).containsExactly("Hello, Cy!");
+    }
+
+    @Test
+    void resultTransport_capturesMessagesAndExposesPlumbing() throws Exception {
+        // ResultTransport is a private bridge-internal — reach it by name
+        var rtClass = Class.forName("ssg.rwamp.rest.RestWampBridge$ResultTransport");
+        var ctor = rtClass.getDeclaredConstructor();
+        ctor.setAccessible(true);
+        var transport = (WampTransport) ctor.newInstance();
+
+        var msg = new WampMessage.Result(0, Map.of(), List.of("x"));
+        transport.send(msg);
+
+        assertThat((WampMessage) rtClass.getMethod("captured").invoke(transport))
+                .isSameAs(msg);
+        assertThat(transport.receive()).isNull();
+        assertThat(transport.isOpen()).isTrue();
+        transport.close(); // no-op
     }
 }

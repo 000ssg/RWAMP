@@ -157,9 +157,9 @@ tasks.register("jacocoAggregateReport", JacocoAggregateReportTask::class) {
 // always written; no clean/--rerun-tasks needed)
 
 val coverageFloors = mapOf<String, Double>(
-    // ratcheted baselines below the 80 % default — baseline run (2026-12-31)
-    // measured all 11 in-scope modules >= 80 %, so none are ratcheted; ledger:
+    // raise-up ratchet (next lower 5 % step) — ledger:
     // doc/plans/coverage/WIP_COVERAGE.md
+    "rwamp-rest" to 0.95   // raise-up 2027-01-01: 98.7 % after the response-branch + transport-plumbing tests
 )
 val coverageAggregateFloor = 0.80
 // rwamp-interop-tests is out of scope: its test tasks are disabled unless

@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-25%2B-orange.svg)](https://www.oracle.com/java/)
 [![Gradle](https://img.shields.io/badge/Gradle-9.x-green.svg)](https://gradle.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-280-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/Tests-286-brightgreen.svg)]()
 [![Coverage](https://img.shields.io/badge/Coverage-92%25-brightgreen.svg)]()
 [![Version](https://img.shields.io/badge/Version-0.2.0-SNAPSHOT-blue.svg)]()
 
@@ -120,7 +120,7 @@ graph TD
 | `rwamp-feature-testament` | `ssg.rwamp.feature.testament` | Testament scheduling | 6 | 92% |
 | `rwamp-feature-virtual` | `ssg.rwamp.feature.virtual` | Virtual session manager | 6 | 94% |
 | `rwamp-feature-reflection` | `ssg.rwamp.feature.reflection` | Introspection API | 12 | 87% |
-| `rwamp-rest` | `ssg.rwamp.rest` | REST over WAMP bridge | 10 | 80% |
+| `rwamp-rest` | `ssg.rwamp.rest` | REST over WAMP bridge | 16 | 99% |
 | `rwamp-feature-rerouting` | `ssg.rwamp.feature.rerouting` | Cross-realm forwarding | 30 | 95% |
 | `rwamp-feature-registration` | `ssg.rwamp.feature.registration` | Pattern registration & revocation | 31 | 93% |
 | `rwamp-api-providers` | `ssg.rwamp.api.provider` | Reflection-based API discovery | 51 | 96% |

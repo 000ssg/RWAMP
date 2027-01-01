@@ -2,7 +2,7 @@
 
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
 ![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
-![Tests 10](https://img.shields.io/badge/tests-10-brightgreen)
+![Tests 16](https://img.shields.io/badge/tests-16-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 HTTP-to-WAMP bridge.

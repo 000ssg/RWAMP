@@ -482,3 +482,22 @@ doc/ARCHITECTURE.md.
 - .gitattributes — line-ending pin (same commit)
 - doc/plans/coverage/WIP_COVERAGE.md — gate contract updated (the
   `--rerun-tasks` wording is superseded by `outputs.cacheIf { false }`)
+
+## Commit: coverage raise-up — rwamp-rest branch-gap tests, floor 95 (2027-01-01)
+
+### Changes
+- Raised the thin-headroom module flagged in the baseline: rwamp-rest
+  81.08 % → 98.65 % LINE (6 branch-gap tests in `RestWampBridgeTest` —
+  response-branch coverage + the private `ResultTransport` plumbing).
+  Floor ratcheted 80 % → 95 % in root `build.gradle.kts`
+  `coverageFloors`. Aggregate 91.58 % → 92.19 %. Test count 280 → 286
+  (root + module README badges).
+- Verification: `./gradlew test -PenableCoverage=true jacocoCoverageGate`
+  = PASS (11/11 modules; rwamp-rest 98.65 / 95, aggregate 92.19 / 80);
+  `mvn clean test` = 286 / 0 / 0; `./gradlew clean test` = 286 / 0 / 0.
+
+### REFERENCES
+- rwamp-rest/doc/REQUIREMENTS.md — the 6 tests, the floor ratchet, the
+  one documented unreachable line
+- doc/plans/coverage/WIP_COVERAGE.md — re-measurement section + floor
+  history row
