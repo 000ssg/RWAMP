@@ -536,3 +536,39 @@ doc/ARCHITECTURE.md.
   `docker-compose.wamp.yml` → compose down as before); no code touched,
   so the reactors are unaffected (state of 2ce0150: `mvn clean test`
   286 / 0 / 0, `./gradlew clean test` 286 / 0 / 0).
+
+## Commit: CI — cross-OS warm-cache restore for the Windows job (2027-01-01)
+
+### Problem
+Run 143392615640's windows test job re-executed all 49 tasks
+(re-download + full recompile) while the ubuntu job ran 25+24 from
+cache for the same `gradlew test` — the windows job logged `Cache not
+found` for the exact warm-cache key (`rwamp-gradle-warm-v1-
+9b15d32c…`) the POSIX jobs hit seconds earlier.
+
+### Root cause
+Same mechanism documented in the MDB fix (run 143474622633):
+`actions/cache` matches entries by a `version` hashing the per-runner-OS
+archive tool; the default `enableCrossOsArchive: false` treats a version
+mismatch as a unique cache, so a windows-latest runner never restores
+the cache the ubuntu `build` job primes. No tests were skipped — Test
+tasks are never build-cached, the suite simply ran cold.
+
+### Fix
+- `enableCrossOsArchive: true` on all six warm-cache steps (build, the
+  three test jobs, coverage-gate, and the interop job) — hosted runners
+  carry the tools cross-OS archives need (Windows ships tar; zstd is
+  preinstalled).
+- Key prefix `rwamp-gradle-warm-v1-` → `v2-`: that run's windows job
+  SAVED a windows-native entry for the same key (18:05:12) alongside
+  the build job's POSIX one, and a failed restore hard-fails the action
+  with no no-cache fallback — the pool starts fresh under cross-OS
+  semantics (one-time cost: the next run's cold build).
+- The per-OS `${{ runner.os }}-m2-legoflow-…` lego-flow Maven caches
+  are untouched — OS-scoped by design (each OS saves/restores its own
+  entry; the windows job hit `Windows-m2-legoflow-…` in the run).
+- ci.yml comments: the "slow Windows build" phrasing is dropped.
+
+### REFERENCES
+- MDB doc/REQUIREMENTS.md (2027-01-01) — the full forensics (the
+  mechanism, the single-run timeline, the v2 rationale)
