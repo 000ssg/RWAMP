@@ -727,4 +727,15 @@ jobs:
 
       - name: Stop Docker services
         if: always() && ${{ matrix.file != '' }}
-        run: cd rwamp-interop-tests && docker compose -f ${{ matrix.file }} down --remove-orphans
+        run: |
+          cd rwamp-interop-tests
+          # Defense in depth on the `matrix.file != ''` condition above:
+          # if this step ever runs with an empty matrix.file (the
+          # interop-inprocess group), the shell check makes it a no-op.
+          # An empty `-f` value otherwise swallows the next argument and
+          # compose exits 1 with "unknown flag: --remove-orphans" — the
+          # failure that broke run 143392615640, where the step executed
+          # despite the condition.
+          if [ -n "${{ matrix.file }}" ]; then
+            docker compose -f "${{ matrix.file }}" down --remove-orphans
+          fi

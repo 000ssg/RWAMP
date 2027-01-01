@@ -501,3 +501,38 @@ doc/ARCHITECTURE.md.
   one documented unreachable line
 - doc/plans/coverage/WIP_COVERAGE.md — re-measurement section + floor
   history row
+
+## Commit: CI: interop stop step — shell-level guard against an empty matrix.file (2027-01-01)
+
+### Changes
+- Run 143392615640 (PR #2, head 06e3bea, all opt-in labels) failed in the
+  `interoperability-tests` / `interop-inprocess` job: the "Stop Docker
+  services" step ran with an empty `matrix.file` and emitted
+  `docker compose -f  down --remove-orphans` — an empty `-f` value
+  swallows the next argument, so compose exits 1 with
+  "unknown flag: --remove-orphans". The rest of the run was green
+  (8/8 inprocess interop tests, both reactors' test jobs, coverage gate).
+- Forensics: the executed step sequence contradicts every committed
+  ci.yml. In the merge-ref file (verified against GitHub's raw content at
+  45354b6 — the ref the run checked out) the Dump/Upload/Stop steps all
+  carry `failure() && matrix.file != ''` / `always() && matrix.file != ''`
+  conditions that would have skipped all three for the inprocess group,
+  yet the run log shows all three executing — and in the interop-wamp
+  group the Dump step executed AFTER a BUILD SUCCESSFUL (its `failure()`
+  condition could not have been true). No blob in the local object
+  database (all 558) reproduces the executed behavior — the run executed
+  a workflow definition that was never committed to this repository. The
+  source of the stale/un-guarded definition was not pin-pointable locally
+  (no fetch access to the remote at the time).
+- Fix (defense in depth): the stop step's `run:` now guards the compose
+  call in the shell — `if [ -n "${{ matrix.file }}" ]` — so the step is a
+  no-op (exit 0) whenever it executes with an empty `matrix.file`,
+  regardless of how the step's `if:` condition is evaluated. The Dump
+  step is already safe (its `source .interop-diagnose.sh || exit 0`
+  no-ops when the shared script was never written, as in inprocess) and
+  the Upload step declares `if-no-files-found: ignore`.
+- Verification: ci.yml parses as valid YAML (python yaml.safe_load);
+  the shell guard simulated for both matrix cases (empty → no-op exit 0;
+  `docker-compose.wamp.yml` → compose down as before); no code touched,
+  so the reactors are unaffected (state of 2ce0150: `mvn clean test`
+  286 / 0 / 0, `./gradlew clean test` 286 / 0 / 0).
