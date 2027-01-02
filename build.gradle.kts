@@ -272,8 +272,17 @@ subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject
                 credentials {
                     username = project.findProperty("gpr.user") as String?
                             ?: System.getenv("GITHUB_ACTOR") ?: "000ssg"
-                    password = project.findProperty("gpr.key") as String?
-                            ?: System.getenv("PACKAGE_PAT") ?: System.getenv("GITHUB_TOKEN")
+                    // A missing/empty repository secret expands to an EMPTY
+                    // string, and `?:` treats "" as present — so a stale or
+                    // absent PACKAGE_PAT would silently kill the GITHUB_TOKEN
+                    // fallback (the v0.2.0 release 401ed this way). Skip
+                    // blank values; GITHUB_TOKEN publishes with the
+                    // workflow's `permissions: packages: write`.
+                    password = listOfNotNull(
+                        project.findProperty("gpr.key") as String?,
+                        System.getenv("PACKAGE_PAT"),
+                        System.getenv("GITHUB_TOKEN")
+                    ).firstOrNull { it.isNotBlank() }
                 }
             }
         }

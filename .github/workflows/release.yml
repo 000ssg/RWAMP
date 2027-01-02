@@ -49,6 +49,10 @@ jobs:
         run: ./gradlew publishToMavenLocal publish --parallel --no-daemon
         env:
           PACKAGE_PAT: ${{ secrets.PACKAGE_PAT }}
+          # Fallback credential (build.gradle.kts skips blank values):
+          # with the job's `permissions: packages: write`, GITHUB_TOKEN can
+          # publish this repo's packages even when PACKAGE_PAT is missing.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
