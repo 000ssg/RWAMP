@@ -2,9 +2,10 @@
 # Triggers on tag push (v0.2.0, etc.)
 # Builds, tests, and publishes to GitHub Packages.
 #
-# The external ssg:lego-flow-wamp dependency (0.2.0-SNAPSHOT) is not
-# resolvable from GitHub Packages — it is installed to the local Maven
-# from the lego-flow source repository first.
+# The external ssg:lego-flow-wamp dependency is installed to the local
+# Maven from the lego-flow source repository first — cloned at the SAME
+# release tag as this release (a release build must never pick up
+# lego-flow master, which may have moved on to the next dev cycle).
 
 name: Release
 
@@ -35,7 +36,7 @@ jobs:
       - name: Install lego-flow to local Maven
         run: |
           cd /tmp
-          git clone https://github.com/000ssg/lego-flow.git --depth 1
+          git clone --depth 1 --branch ${{ github.ref_name }} https://github.com/000ssg/lego-flow.git
           cd lego-flow
           mvn install -DskipTests -pl messaging/wamp -am
 
