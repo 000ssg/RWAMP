@@ -6,7 +6,7 @@
     <parent>
         <groupId>ssg</groupId>
         <artifactId>rwamp</artifactId>
-        <version>0.2.0-SNAPSHOT</version>
+        <version>0.2.0</version>
     </parent>
     <artifactId>rwamp-interop-tests</artifactId>
     <name>RWAMP Interop Tests — WAMP v2 interoperability (in-process + crossbar)</name>

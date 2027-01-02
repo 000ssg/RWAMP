@@ -4,14 +4,14 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 
 group = "ssg"
-version = findProperty("rwampVersion")?.toString() ?: "0.2.0-SNAPSHOT"
+version = findProperty("rwampVersion")?.toString() ?: "0.2.0"
 
 val javaRelease = "25"
 val junitVersion = "5.11.4"
 val junitPlatformVersion = "1.11.4"
 val assertjVersion = "3.27.3"
 val slf4jVersion = "2.0.16"
-val legoFlowVersion = "0.2.0-SNAPSHOT"
+val legoFlowVersion = "0.2.0"
 val jacocoAgentVersion = "0.8.14"
 
 // Modules excluded from JaCoCo coverage and Maven publishing (demos, interop tests)

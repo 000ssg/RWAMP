@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-286-brightgreen.svg)]()
 [![Coverage](https://img.shields.io/badge/Coverage-92%25-brightgreen.svg)]()
-[![Version](https://img.shields.io/badge/Version-0.2.0-SNAPSHOT-blue.svg)]()
+[![Version](https://img.shields.io/badge/Version-0.2.0-blue.svg)]()
 
 Production-grade WAMP v2 extension built on **lego-flow's WAMP implementation**.
 
@@ -257,7 +257,7 @@ For local development, install lego-flow first:
 cd /path/to/lego-flow && mvn install -DskipTests
 ```
 
-Both builds resolve `lego-flow-wamp:0.2.0-SNAPSHOT` from `~/.m2/repository` or
+Both builds resolve `lego-flow-wamp:0.2.0` from `~/.m2/repository` or
 GitHub Packages (with `GITHUB_ACTOR`/`GITHUB_TOKEN`).
 
 ---

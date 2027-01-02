@@ -7,6 +7,15 @@ of RWAMP to GitHub Packages and creating a GitHub Release.
 
 ## Pre-Release Checklist
 
+### 0. Verify Tree Is Clean
+- [ ] `git status --short` shows no uncommitted or untracked content
+- [ ] No tracked junk — the scan must return nothing:
+  ```bash
+  git ls-files | grep -E '\.DS_Store|Thumbs\.db|\.log$|\.class$|/target/|node_modules|\.sw[px]$|\.agent-work/|\.hermes/|\.agentbridge/'
+  ```
+  If anything is found: remove it in a dedicated commit (`git rm -r <path>`) that lands BEFORE the release commit, and add the pattern to `.gitignore`. Agent workspace content and OS metadata (`.DS_Store`) must never be tracked.
+
+
 ### 1. Verify Code State
 - [ ] Gradle tests pass: `./gradlew clean test --rerun-tasks`
 - [ ] Maven build succeeds: `mvn clean install -DskipTests`
