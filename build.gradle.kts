@@ -4,14 +4,14 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 
 group = "ssg"
-version = findProperty("rwampVersion")?.toString() ?: "0.2.0"
+version = findProperty("rwampVersion")?.toString() ?: "0.3.0-SNAPSHOT"
 
 val javaRelease = "25"
 val junitVersion = "5.11.4"
 val junitPlatformVersion = "1.11.4"
 val assertjVersion = "3.27.3"
 val slf4jVersion = "2.0.16"
-val legoFlowVersion = "0.2.0"
+val legoFlowVersion = "0.3.0-SNAPSHOT"
 val jacocoAgentVersion = "0.8.14"
 
 // Modules excluded from JaCoCo coverage and Maven publishing (demos, interop tests)
@@ -275,7 +275,7 @@ subprojects.filter { !nonLibraryModules.contains(it.name) }.forEach { subproject
                     // A missing/empty repository secret expands to an EMPTY
                     // string, and `?:` treats "" as present — so a stale or
                     // absent PACKAGE_PAT would silently kill the GITHUB_TOKEN
-                    // fallback (the v0.2.0 release 401ed this way). Skip
+                    // fallback (the v0.3.0-SNAPSHOT release 401ed this way). Skip
                     // blank values; GITHUB_TOKEN publishes with the
                     // workflow's `permissions: packages: write`.
                     password = listOfNotNull(

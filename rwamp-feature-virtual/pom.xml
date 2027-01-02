@@ -6,7 +6,7 @@
     <parent>
         <groupId>ssg</groupId>
         <artifactId>rwamp</artifactId>
-        <version>0.2.0</version>
+        <version>0.3.0-SNAPSHOT</version>
     </parent>
     <artifactId>rwamp-feature-virtual</artifactId>
     <name>RWAMP — Virtual Sessions (identity mapping for HTTP-auth users)</name>
